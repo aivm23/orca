@@ -1,8 +1,8 @@
 import { StyleSheet } from 'react-native'
-import { colors, radii, spacing, typography } from '../theme/mobile-theme'
+import { radii, spacing, typography } from '../theme/mobile-theme'
 import { themedStyleSheet } from '../theme/themed-styles'
 
-export const connectionDiagnosticsScreenStyles = themedStyleSheet(() => ({
+export const connectionDiagnosticsScreenStylesSheet = themedStyleSheet((colors) => ({
   content: { flex: 1 },
   hostPicker: {
     flexDirection: 'row',

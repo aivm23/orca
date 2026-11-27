@@ -9,9 +9,8 @@ import {
 import { MobileNativeChatComposerAllocation } from './field/MobileNativeChatComposerAllocation'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Keyboard, View, type HostInstance, type TextInputInstance } from 'react-native'
-import { colors } from '../../../theme/mobile-theme'
 import { triggerSelection } from '../../../platform/haptics/haptics'
-import { useMobileColorScheme } from '../../../theme/use-mobile-color-scheme'
+import { useMobileColors } from '../../../theme/use-mobile-color-scheme'
 import { useMobileTranslation } from '../../../i18n/use-mobile-translation'
 import { MobileNativeChatComposerSuggestions } from './menus/MobileNativeChatComposerMenu'
 import { MobileNativeChatComposerField } from './field/MobileNativeChatComposerField'
@@ -25,8 +24,8 @@ import { mobileNativeChatComposerPasteHandler } from './attachments/mobile-nativ
 import { useMobileNativeChatComposerMenu } from './menus/use-mobile-native-chat-composer-menu'
 import { useMobileNativeChatMentionBots } from './menus/use-mobile-native-chat-mention-bots'
 import { shownDictationPreview } from './menus/mobile-native-chat-bot-mention-display'
-import { mobileNativeChatComposerStyles as styles } from './field/mobile-native-chat-composer-styles'
-import { composerInputStyles as inputStyles } from '../../../components/composer-input/composer-input-styles'
+import { mobileNativeChatComposerStylesSheet } from './field/mobile-native-chat-composer-styles'
+import { composerInputStylesSheet } from '../../../components/composer-input/composer-input-styles'
 import { MobileNativeChatComposerSendSlot } from './delivery/MobileNativeChatComposerSendSlot'
 import { MobileNativeChatEditActions } from './field/MobileNativeChatEditActions'
 import { useMobileNativeChatContextRing } from './commands/MobileNativeChatContextUsageRing'
@@ -39,6 +38,7 @@ import { MobileNativeChatComposerPlanChip } from './commands/MobileNativeChatCom
 import type { MobileNativeChatComposerProps } from './mobile-native-chat-composer-props'
 import { MobileNativeChatMcpTray } from '../mcp/MobileNativeChatMcpTray'
 import { MobileNativeChatQuoteTab } from './quotes/MobileNativeChatQuoteTab'
+import { useThemedStyles } from '../../../theme/themed-styles'
 
 const NO_FILE_PATHS: string[] = []
 const NO_ATTACHMENTS: PendingNativeChatImage[] = []
@@ -92,7 +92,9 @@ export function MobileNativeChatComposer({
   sendFollowUp = null,
   steerHead
 }: Props): React.JSX.Element {
-  useMobileColorScheme()
+  const styles = useThemedStyles(mobileNativeChatComposerStylesSheet)
+  const inputStyles = useThemedStyles(composerInputStylesSheet)
+  const colors = useMobileColors()
   const t = useMobileTranslation()
   const fallbackInputRef = useRef<TextInputInstance>(null)
   const fieldRef = inputRef ?? fallbackInputRef

@@ -1,9 +1,9 @@
 import { StyleSheet } from 'react-native'
 
-import { colors, spacing, radii, typography } from '../../../theme/mobile-theme'
+import { spacing, radii, typography } from '../../../theme/mobile-theme'
 import { themedStyleSheet } from '../../../theme/themed-styles'
 
-export const mobileSessionCommandInputStyles = themedStyleSheet(() => ({
+export const mobileSessionCommandInputStylesSheet = themedStyleSheet((colors) => ({
   createWarningBanner: {
     flexDirection: 'row',
     alignItems: 'flex-start',

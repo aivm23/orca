@@ -1,9 +1,7 @@
 import { Pressable, Text, View } from 'react-native'
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
-import { colors, radii, spacing, typography } from '../../theme/mobile-theme'
-import { themedStyleSheet } from '../../theme/themed-styles'
-import { useMobileColorScheme } from '../../theme/use-mobile-color-scheme'
-
+import { radii, spacing, typography } from '../../theme/mobile-theme'
+import { themedStyleSheet, useThemedStyles } from '../../theme/themed-styles'
 export type BrowserPointerModifier = 'cmd' | 'ctrl' | 'alt' | 'shift'
 
 const BROWSER_POINTER_MODIFIERS: { id: BrowserPointerModifier; label: string }[] = [
@@ -25,7 +23,7 @@ export function MobileBrowserPointerModifiers({
   onToggle
 }: Props): React.JSX.Element {
   const t = useMobileTranslation()
-  useMobileColorScheme()
+  const styles = useThemedStyles(stylesSheet)
   return (
     <View style={styles.modifierRow}>
       {BROWSER_POINTER_MODIFIERS.map((modifier) => {
@@ -67,7 +65,7 @@ export function MobileBrowserPointerModifiers({
   )
 }
 
-const styles = themedStyleSheet(() => ({
+const stylesSheet = themedStyleSheet((colors) => ({
   modifierRow: {
     flexDirection: 'row',
     gap: spacing.xs,

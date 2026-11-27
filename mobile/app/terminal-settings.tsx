@@ -9,8 +9,8 @@ import Animated, {
 } from 'react-native-reanimated'
 import { useRouter } from 'expo-router'
 import { Smartphone } from 'lucide-react-native'
-import { colors, spacing } from '../src/theme/mobile-theme'
-import { useMobileColorScheme } from '../src/theme/use-mobile-color-scheme'
+import { spacing } from '../src/theme/mobile-theme'
+import { useMobileColors } from '../src/theme/use-mobile-color-scheme'
 import type { Translate } from '../src/i18n/mobile-i18n'
 import { useMobileTranslation } from '../src/i18n/use-mobile-translation'
 import { loadHosts, peekHosts } from '../src/host-catalog/host-store'
@@ -33,12 +33,12 @@ import {
 } from '../src/terminal/preferences/settings/TerminalFontSettings'
 import { TerminalFontPreview } from '../src/terminal/preferences/settings/TerminalFontPreview'
 import { getResponsiveLayoutMetrics } from '../src/layout/responsive-layout-metrics'
-import { themedStyleSheet } from '../src/theme/themed-styles'
+import { themedStyleSheet, useThemedStyles } from '../src/theme/themed-styles'
 import {
   SettingsEmptyRow,
   SettingsNavBar,
   SettingsSection,
-  settingsScreenStyles
+  settingsScreenStylesSheet
 } from '../src/settings/settings-screen-frame'
 
 type RestoreValue = 'indefinite' | '60s' | '5m' | '30m'
@@ -117,7 +117,7 @@ function HostFitRow({
   ms: number | null | undefined
   onPress: () => void
 }): React.JSX.Element {
-  useMobileColorScheme()
+  const colors = useMobileColors()
   const t = useMobileTranslation()
   return (
     <ListRow
@@ -132,7 +132,8 @@ function HostFitRow({
 }
 
 export default function TerminalSettingsScreen() {
-  useMobileColorScheme()
+  const settingsScreenStyles = useThemedStyles(settingsScreenStylesSheet)
+  const styles = useThemedStyles(stylesSheet)
   const t = useMobileTranslation()
   const router = useRouter()
   const insets = useSafeAreaInsets()
@@ -336,7 +337,7 @@ export default function TerminalSettingsScreen() {
   )
 }
 
-const styles = themedStyleSheet(() => ({
+const stylesSheet = themedStyleSheet(() => ({
   body: { flex: 1, flexDirection: 'row' },
   controls: { flex: 1 },
   previewSlot: { paddingTop: spacing.sm },

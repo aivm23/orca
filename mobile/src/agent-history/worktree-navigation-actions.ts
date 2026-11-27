@@ -1,11 +1,11 @@
 import { GitBranch, MessageSquarePlus } from 'lucide-react-native'
 import type { ActionSheetAction } from '../components/sheets/ActionSheetModal'
-import { colors } from '../theme/mobile-theme'
 import type { ExecutionHostId } from '../../../src/shared/execution-host/execution-host'
 import { workspaceRouteHref } from '../navigation/workspace-execution-host'
 import { MOBILE_AI_VAULT_CAPABILITY } from './agent-history-capability'
 import { MobileAgentSessionHistoryIcon } from './MobileAgentSessionHistoryIcon'
-import { translate } from '../i18n/mobile-i18n'
+import type { Translate } from '../i18n/mobile-i18n'
+import type { MobilePalette } from '../theme/mobile-theme'
 import { readAgentLaunchSupport } from '../session/agent-launch/agent-launch-request'
 import { AI_VAULT_SESSION_HANDOFF_RUNTIME_CAPABILITY } from '../../../src/shared/ai-vault/contracts/ai-vault-runtime-capabilities'
 
@@ -18,6 +18,8 @@ type Args = {
   hostCapabilities: readonly string[]
   navigate: (target: string) => void
   onDone: () => void
+  t: Translate
+  colors: MobilePalette
 }
 
 // Gate history action on aiVault.v1 so navigation cannot call a missing RPC; actions also include Source Control.
@@ -25,11 +27,11 @@ export function buildWorktreeNavigationActions(args: Args): ActionSheetAction[] 
   if (args.executionHost === null) {
     return []
   }
-  const executionHost = args.executionHost
+  const { executionHost, t, colors } = args
   const actions: ActionSheetAction[] = [
     {
       id: 'sourceControl',
-      label: translate('agentHistory.worktreeNavigationActions.sourceControl', 'Source Control'),
+      label: t('agentHistory.worktreeNavigationActions.sourceControl', 'Source Control'),
       icon: GitBranch,
       onPress: () => {
         const params = new URLSearchParams({ name: args.worktreeName, origin: 'host' })
@@ -59,7 +61,7 @@ export function buildWorktreeNavigationActions(args: Args): ActionSheetAction[] 
   }
   actions.push({
     id: 'agentSessionHistory',
-    label: translate('agentHistory.worktreeNavigationActions.agentSessionHistory', 'Agent history'),
+    label: t('agentHistory.worktreeNavigationActions.agentSessionHistory', 'Agent history'),
     renderIcon: () =>
       MobileAgentSessionHistoryIcon({ size: 16, color: colors.textSecondary, strokeWidth: 2 }),
     onPress: () => openHistory()
@@ -73,7 +75,7 @@ export function buildWorktreeNavigationActions(args: Args): ActionSheetAction[] 
   ) {
     actions.push({
       id: 'handoffAgentSession',
-      label: translate('agentHistory.handoff.title', 'Hand off to agent'),
+      label: t('agentHistory.handoff.title', 'Hand off to agent'),
       icon: MessageSquarePlus,
       onPress: () => openHistory('handoff')
     })

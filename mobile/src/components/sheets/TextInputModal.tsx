@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import { View, Text, Pressable, type KeyboardTypeOptions } from 'react-native'
 import type { LucideIcon } from 'lucide-react-native'
-import { colors, spacing, radii, typography } from '../../theme/mobile-theme'
-import { themedStyleSheet } from '../../theme/themed-styles'
-import { useMobileColorScheme } from '../../theme/use-mobile-color-scheme'
+import { spacing, radii, typography } from '../../theme/mobile-theme'
+import { themedStyleSheet, useThemedStyles } from '../../theme/themed-styles'
+import { useMobileColors } from '../../theme/use-mobile-color-scheme'
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
 import { BottomDrawer } from '../bottom-drawer/BottomDrawer'
 import { TextField } from '../composer-input/TextField'
@@ -95,7 +95,8 @@ export function TextInputSheetContent({
   onSubmit,
   onCancel
 }: SheetProps) {
-  useMobileColorScheme()
+  const colors = useMobileColors()
+  const styles = useThemedStyles(stylesSheet)
   const t = useMobileTranslation()
 
   const filled = !submitBlocked && (allowEmpty || value.trim().length > 0)
@@ -159,7 +160,7 @@ export function TextInputSheetContent({
   )
 }
 
-const styles = themedStyleSheet(() => ({
+const stylesSheet = themedStyleSheet((colors) => ({
   header: {
     paddingHorizontal: spacing.xs,
     paddingBottom: spacing.sm

@@ -18,12 +18,13 @@ import {
   resolveDiagnosticsHostId,
   type DiagnosticsHostSelection
 } from '../src/diagnostics/connection-diagnostics-screen-data'
-import { connectionDiagnosticsScreenStyles as styles } from '../src/diagnostics/connection-diagnostics-screen-styles'
-import { useMobileColorScheme } from '../src/theme/use-mobile-color-scheme'
+import { connectionDiagnosticsScreenStylesSheet } from '../src/diagnostics/connection-diagnostics-screen-styles'
 import { NATIVE_APP_LOG_ID } from '../src/diagnostics/native-render-log'
 import type { ConnectionLogEntry } from '../src/diagnostics/connection/connection-log-types'
 import type { HostProfile } from '../src/host-catalog/host-profile'
 import { pressedStyle } from '../src/theme/mobile-theme'
+import { useThemedStyles } from '../src/theme/themed-styles'
+import { recomputeOn } from '../src/hooks/recompute-on'
 
 // Keep empty snapshot identity stable or useSyncExternalStore rerenders forever.
 const EMPTY_ENTRIES: readonly ConnectionLogEntry[] = []
@@ -33,11 +34,11 @@ const getAppLog = () => connectionLogStore.get(NATIVE_APP_LOG_ID)
 
 // Acquire client here so opening logs during host failure starts dialing and live logging.
 export default function NativeConnectionLogRoute() {
-  useMobileColorScheme()
+  const styles = useThemedStyles(connectionDiagnosticsScreenStylesSheet)
   const clientContext = useRpcClientContext()
   const router = useRouter()
   const params = useLocalSearchParams<{ hostId?: string }>()
-  const routeKey = useMemo(() => ({}), [params.hostId])
+  const routeKey = useMemo(() => recomputeOn([params.hostId], () => ({})), [params.hostId])
   const [hosts, setHosts] = useState<HostProfile[]>([])
   const [manualSelection, setManualSelection] = useState<DiagnosticsHostSelection | null>(null)
 

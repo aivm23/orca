@@ -1,5 +1,5 @@
 import type { ConnectionPresentationModel } from '../screen-state/use-mobile-tasks-connection-presentation'
-import { translate } from '../../i18n/mobile-i18n'
+import type { Translate } from '../../i18n/mobile-i18n'
 import { View, Pressable, Text } from 'react-native'
 import {
   Plus,
@@ -11,9 +11,7 @@ import {
   GitBranch,
   MoreHorizontal
 } from 'lucide-react-native'
-import { colors } from '../../theme/mobile-theme'
 import { openExternalLink } from '../../platform/external-links/external-link'
-import { styles } from '../mobile-tasks-legacy-styles'
 import {
   taskExternalOpenLabel,
   taskStatusActionLabel,
@@ -31,7 +29,8 @@ export function mobileTasksItemMenuActions(
     mutatingStatus,
     setLinearStatusPickerItem,
     setMergeMethodTaskItem,
-    setPendingHostedStateChange
+    setPendingHostedStateChange,
+    t
   } = model
   if (!actionItem) {
     return []
@@ -58,11 +57,11 @@ export function mobileTasksItemMenuActions(
   ) {
     const blocked = isGitHubPrMergeBlocked(actionItem)
     actions.push({
-      label: translate('tasks.itemActions.mergePullRequest', 'Merge pull request'),
+      label: t('tasks.itemActions.mergePullRequest', 'Merge pull request'),
       icon: GitBranch,
       disabled: mutatingStatus || blocked,
       hint: blocked
-        ? translate('tasks.itemActions.mergeConflicts', 'GitHub reports merge conflicts.')
+        ? t('tasks.itemActions.mergeConflicts', 'GitHub reports merge conflicts.')
         : undefined,
       onPress: () => setMergeMethodTaskItem(actionItem)
     })
@@ -91,7 +90,7 @@ export function mobileTasksItemMenuActions(
     actionItem.source.state === 'opened'
   ) {
     actions.push({
-      label: translate('tasks.itemActions.mergeMergeRequest', 'Merge merge request'),
+      label: t('tasks.itemActions.mergeMergeRequest', 'Merge merge request'),
       icon: GitBranch,
       disabled: mutatingStatus,
       onPress: () => setMergeMethodTaskItem(actionItem)
@@ -99,7 +98,7 @@ export function mobileTasksItemMenuActions(
   }
   if (actionItem.provider === 'linear') {
     actions.push({
-      label: translate('tasks.itemActions.changeStatus', 'Change status'),
+      label: t('tasks.itemActions.changeStatus', 'Change status'),
       icon: GitBranch,
       disabled: mutatingStatus,
       onPress: () => setLinearStatusPickerItem(actionItem)
@@ -108,14 +107,14 @@ export function mobileTasksItemMenuActions(
   return actions
 }
 
-function copyLinkLabel(provider: string): string {
+function copyLinkLabel(t: Translate, provider: string): string {
   if (provider === 'github') {
-    return translate('tasks.itemActions.copyGitHubLink', 'Copy GitHub link')
+    return t('tasks.itemActions.copyGitHubLink', 'Copy GitHub link')
   }
   if (provider === 'linear') {
-    return translate('tasks.itemActions.copyLinearLink', 'Copy Linear link')
+    return t('tasks.itemActions.copyLinearLink', 'Copy Linear link')
   }
-  return translate('tasks.itemActions.copyLink', 'Copy link')
+  return t('tasks.itemActions.copyLink', 'Copy link')
 }
 
 /** Start workspace, then Open, Copy and "…" as round buttons beside it. */
@@ -125,6 +124,9 @@ export function renderMobileTasksItemActions(
 ) {
   const {
     actionItem,
+    colors,
+    styles,
+    t,
     taskDetailHandoff,
     copiedLinkKey,
     copyTaskLink,
@@ -172,8 +174,8 @@ export function renderMobileTasksItemActions(
         <Plus size={16} color={colors.bgBase} strokeWidth={2.4} />
         <Text style={styles.itemStartText} numberOfLines={1}>
           {creating
-            ? translate('tasks.itemActions.creating', 'Creating...')
-            : translate('tasks.itemActions.startWorkspace', 'Start workspace')}
+            ? t('tasks.itemActions.creating', 'Creating...')
+            : t('tasks.itemActions.startWorkspace', 'Start workspace')}
         </Text>
       </Pressable>
       <NavBarButton
@@ -184,7 +186,7 @@ export function renderMobileTasksItemActions(
       <NavBarButton
         icon={copied ? Check : Copy}
         accessibilityLabel={
-          copied ? translate('common.copied', 'Copied') : copyLinkLabel(actionItem.provider)
+          copied ? t('common.copied', 'Copied') : copyLinkLabel(t, actionItem.provider)
         }
         onPress={() =>
           actionItem.provider === 'github'
@@ -195,7 +197,7 @@ export function renderMobileTasksItemActions(
       {mobileTasksItemMenuActions(model).length > 0 ? (
         <NavBarButton
           icon={MoreHorizontal}
-          accessibilityLabel={translate('tasks.itemActions.moreActions', 'More actions')}
+          accessibilityLabel={t('tasks.itemActions.moreActions', 'More actions')}
           onPress={onOpenMenu}
         />
       ) : null}

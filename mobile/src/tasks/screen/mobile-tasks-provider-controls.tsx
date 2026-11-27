@@ -1,8 +1,6 @@
 import type { ConnectionPresentationModel } from '../screen-state/use-mobile-tasks-connection-presentation'
-import { translate } from '../../i18n/mobile-i18n'
 import { ScrollView } from 'react-native'
 import { SlidersHorizontal } from 'lucide-react-native'
-import { styles } from '../mobile-tasks-legacy-styles'
 import { FilterChip } from '../../components/nav-bar/FilterChip'
 import { renderMobileTasksGitHubViewControls } from './mobile-tasks-github-view-controls'
 import { renderMobileTasksLinearViewControls } from '../providers/linear/mobile-tasks-linear-view-controls'
@@ -11,6 +9,7 @@ import { mobileTasksFilterCount } from './mobile-tasks-filter-sheet'
 
 /** The scope dropdowns, then the one Filter chip that opens Filter & display. */
 export function renderMobileTasksProviderControls(model: ConnectionPresentationModel) {
+  const { styles, t } = model
   const {
     effectiveRepoIds,
     githubMode,
@@ -36,8 +35,8 @@ export function renderMobileTasksProviderControls(model: ConnectionPresentationM
   const filterCount = mobileTasksFilterCount(model)
   const gitlabViewLabel =
     gitlabView === 'project'
-      ? translate('tasks.providerControls.projectMergeRequests', 'Project MRs')
-      : translate('tasks.providerControls.myTodos', 'My Todos')
+      ? t('tasks.providerControls.projectMergeRequests', 'Project MRs')
+      : t('tasks.providerControls.myTodos', 'My Todos')
   return (
     <ScrollView
       horizontal
@@ -51,13 +50,9 @@ export function renderMobileTasksProviderControls(model: ConnectionPresentationM
           menu
           active={effectiveRepoIds.size > 0 && effectiveRepoIds.size < hostedRepos.length}
           disabled={!taskUiReady}
-          accessibilityLabel={translate(
-            'tasks.providerControls.reposLabel',
-            'Repositories: {{repos}}',
-            {
-              repos: repoPickerLabel
-            }
-          )}
+          accessibilityLabel={t('tasks.providerControls.reposLabel', 'Repositories: {{repos}}', {
+            repos: repoPickerLabel
+          })}
           onPress={() => setShowRepoPicker(true)}
         />
       ) : null}
@@ -90,15 +85,15 @@ export function renderMobileTasksProviderControls(model: ConnectionPresentationM
       <FilterChip
         label={
           filterCount > 0
-            ? translate('tasks.providerControls.filterCount', 'Filter · {{count}}', {
+            ? t('tasks.providerControls.filterCount', 'Filter · {{count}}', {
                 count: filterCount
               })
-            : translate('tasks.providerControls.filter', 'Filter')
+            : t('tasks.providerControls.filter', 'Filter')
         }
         icon={SlidersHorizontal}
         active={filterCount > 0}
         disabled={!taskUiReady}
-        accessibilityLabel={translate('tasks.providerControls.filterLabel', 'Filter and display')}
+        accessibilityLabel={t('tasks.providerControls.filterLabel', 'Filter and display')}
         onPress={() => setShowFilterSheet(true)}
       />
     </ScrollView>

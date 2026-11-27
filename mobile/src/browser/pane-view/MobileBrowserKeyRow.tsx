@@ -1,8 +1,6 @@
 import { Pressable, Text, View } from 'react-native'
-import { colors, radii, spacing, typography } from '../../theme/mobile-theme'
-import { themedStyleSheet } from '../../theme/themed-styles'
-import { useMobileColorScheme } from '../../theme/use-mobile-color-scheme'
-
+import { radii, spacing, typography } from '../../theme/mobile-theme'
+import { themedStyleSheet, useThemedStyles } from '../../theme/themed-styles'
 const BROWSER_KEYS = ['Enter', 'Backspace', 'Tab', 'Escape'] as const
 
 type Props = {
@@ -11,7 +9,7 @@ type Props = {
 }
 
 export function MobileBrowserKeyRow({ disabled, onKeypress }: Props): React.JSX.Element {
-  useMobileColorScheme()
+  const styles = useThemedStyles(stylesSheet)
   return (
     <View style={styles.keyRow}>
       {BROWSER_KEYS.map((key) => (
@@ -34,7 +32,7 @@ export function MobileBrowserKeyRow({ disabled, onKeypress }: Props): React.JSX.
   )
 }
 
-const styles = themedStyleSheet(() => ({
+const stylesSheet = themedStyleSheet((colors) => ({
   keyRow: {
     flexDirection: 'row',
     gap: spacing.xs,

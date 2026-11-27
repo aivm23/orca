@@ -1,7 +1,6 @@
 import { useCallback, useContext, useMemo } from 'react'
 import { Text, View } from 'react-native'
-import { styles } from './mobile-session-styles'
-import { useMobileColorScheme } from '../theme/use-mobile-color-scheme'
+import { stylesSheet } from './mobile-session-styles'
 import { useMobileTranslation } from '../i18n/use-mobile-translation'
 import type { MobileSessionController } from './use-mobile-session-controller'
 import { MobileSessionContentRow } from './MobileSessionContentRow'
@@ -17,9 +16,10 @@ import { WorkspaceServerContext } from '../worktree/execution-hosts/workspace-se
 import { useSessionTitleCard } from './tabs/use-session-title-card'
 import { useDetailCardScope } from '../components/detail-cards/use-detail-card-scope'
 import { useShellSideRail } from '../layout/use-shell-side-rail'
+import { useThemedStyles } from '../theme/themed-styles'
 
 export function MobileSessionSurface({ controller }: { controller: MobileSessionController }) {
-  useMobileColorScheme()
+  const styles = useThemedStyles(stylesSheet)
   const t = useMobileTranslation()
   const { setMobileSessionRootRef } = controller
   const server = useContext(WorkspaceServerContext)

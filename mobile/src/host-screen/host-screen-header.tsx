@@ -20,9 +20,8 @@ import { PullDownMenu } from '../components/nav-bar/PullDownMenu'
 import { StatusDot } from '../components/feedback/StatusDot'
 import { useMobileTranslation } from '../i18n/use-mobile-translation'
 import { useRefreshHint } from '../query/refresh-hint'
-import { colors, pressedStyle } from '../theme/mobile-theme'
-import { themedStyleSheet } from '../theme/themed-styles'
-import { useMobileColorScheme } from '../theme/use-mobile-color-scheme'
+import { pressedStyle } from '../theme/mobile-theme'
+import { themedStyleSheet, useThemedStyles } from '../theme/themed-styles'
 import { useCalmConnectionState } from '../transport/connection/calm-connection-state'
 import {
   isConnectionOutage,
@@ -42,14 +41,14 @@ function isErrorVerdict(v: ConnectionVerdict): boolean {
 // The host's status line: under the page title at the top, and under the bar title once scrolled.
 export function HostConnectionStatus({ controller }: { controller: HostScreenController }) {
   const t = useMobileTranslation()
-  useMobileColorScheme()
+  const styles = useThemedStyles(stylesSheet)
   const { connectionVerdict, connState, forceReconnectHost, hostId, hostDisplay, lastConnectedAt } =
     controller
   // Why: a drop healed in a few seconds must not flash the host dot amber.
   const presentedConnState = useCalmConnectionState(connState, lastConnectedAt)
   const calmed = presentedConnState !== connState && !isErrorVerdict(connectionVerdict)
   const statusText = isErrorVerdict(connectionVerdict)
-    ? verdictDisplayLabel(connectionVerdict)
+    ? verdictDisplayLabel(connectionVerdict, t)
     : presentedConnState === 'connected'
       ? (hostDisplay.machineLine ??
         hostDisplay.descriptorLine ??
@@ -90,7 +89,6 @@ export function HostScreenHeader({
   collapsingTitle?: CollapsingTitle
 }) {
   const t = useMobileTranslation()
-  useMobileColorScheme()
   const {
     actions,
     connState,
@@ -178,8 +176,8 @@ export function HostScreenHeader({
   ]
   // Unlike the screens above, these work on the saved host, so they stay offered while disconnected.
   const hostGroup: ActionSheetAction[] = [
-    hostEditAction(() => actions.navigateFromHostList(`${hostPath}/edit`)),
-    hostDiagnosticsAction(() => router.push({ pathname: '/connection-log', params: { hostId } }))
+    hostEditAction(() => actions.navigateFromHostList(`${hostPath}/edit`), t),
+    hostDiagnosticsAction(() => router.push({ pathname: '/connection-log', params: { hostId } }), t)
   ]
   return (
     <>
@@ -232,7 +230,7 @@ export function HostScreenHeader({
   )
 }
 
-const styles = themedStyleSheet(() => ({
+const stylesSheet = themedStyleSheet((colors) => ({
   reconnectText: {
     color: colors.textPrimary,
     fontSize: 12,

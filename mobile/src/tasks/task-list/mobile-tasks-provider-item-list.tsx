@@ -1,7 +1,6 @@
 import type { ConnectionPresentationModel } from '../screen-state/use-mobile-tasks-connection-presentation'
-import { translate } from '../../i18n/mobile-i18n'
 import { View, ActivityIndicator, Text, FlatList, Pressable } from 'react-native'
-import { colors, spacing, type MobileColorScheme, pressedStyle } from '../../theme/mobile-theme'
+import { spacing, type MobileColorScheme, pressedStyle } from '../../theme/mobile-theme'
 import { ChevronLeft, ChevronRight, ExternalLink, GitBranch } from 'lucide-react-native'
 import { openExternalLink } from '../../platform/external-links/external-link'
 import {
@@ -12,7 +11,7 @@ import {
   getGitLabMergeChip
 } from '../hosted-review/mobile-hosted-check-status'
 import { ignoreKeptRowPress, renderMobileTasksListState } from './mobile-tasks-list-state'
-import { styles, getPrSignalToneStyle } from '../mobile-tasks-legacy-styles'
+import { getPrSignalToneStyle } from '../mobile-tasks-legacy-styles'
 import { taskRepositoryMeta } from '../repositories/mobile-tasks-repository-presentation'
 import {
   formatGitHubPRDelta,
@@ -40,6 +39,7 @@ export function renderMobileTasksProviderItemList(
   colorScheme: MobileColorScheme,
   bottomBarHeight: number
 ) {
+  const { styles, t, colors } = model
   const {
     displayedEntries,
     githubCanLoadUncountedNextPage,
@@ -87,7 +87,7 @@ export function renderMobileTasksProviderItemList(
           <View style={styles.paginationFooter}>
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel={translate('tasks.providerItemList.previousPage', 'Previous page')}
+              accessibilityLabel={t('tasks.providerItemList.previousPage', 'Previous page')}
               accessibilityState={{
                 disabled: githubCurrentPage === 0 || githubPaginationLoading
               }}
@@ -106,10 +106,10 @@ export function renderMobileTasksProviderItemList(
               accessibilityRole="button"
               accessibilityLabel={
                 githubCountedTotalPages === null
-                  ? translate('tasks.providerItemList.selectPage', 'Select page, Page {{page}}', {
+                  ? t('tasks.providerItemList.selectPage', 'Select page, Page {{page}}', {
                       page: githubCurrentPage + 1
                     })
-                  : translate(
+                  : t(
                       'tasks.providerItemList.selectPageOfTotal',
                       'Select page, Page {{page}} of {{total}}',
                       { page: githubCurrentPage + 1, total: githubTotalPages }
@@ -127,10 +127,10 @@ export function renderMobileTasksProviderItemList(
             >
               <Text style={styles.paginationLabel}>
                 {githubCountedTotalPages === null
-                  ? translate('tasks.providerItemList.page', 'Page {{page}}', {
+                  ? t('tasks.providerItemList.page', 'Page {{page}}', {
                       page: githubCurrentPage + 1
                     })
-                  : translate('tasks.providerItemList.pageOfTotal', 'Page {{page}} of {{total}}', {
+                  : t('tasks.providerItemList.pageOfTotal', 'Page {{page}} of {{total}}', {
                       page: githubCurrentPage + 1,
                       total: githubTotalPages
                     })}
@@ -138,7 +138,7 @@ export function renderMobileTasksProviderItemList(
             </Pressable>
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel={translate('tasks.providerItemList.nextPage', 'Next page')}
+              accessibilityLabel={t('tasks.providerItemList.nextPage', 'Next page')}
               accessibilityState={{
                 disabled:
                   (!githubCanLoadUncountedNextPage && githubCurrentPage >= githubTotalPages - 1) ||
@@ -178,17 +178,17 @@ export function renderMobileTasksProviderItemList(
           )
         }
         const item = entry.item
-        const repo = taskRepositoryMeta(item, reposById)
-        const glyph = taskItemStateGlyph(item)
+        const repo = taskRepositoryMeta(item, reposById, colors)
+        const glyph = taskItemStateGlyph(item, colors)
         const opensExternally = item.provider === 'gitlabTodo'
         const isGitHubPr = item.provider === 'github' && item.source.type === 'pr'
         const isGitLabMr = item.provider === 'gitlab' && item.source.type === 'mr'
         const githubPrDelta = isGitHubPr ? formatGitHubPRDelta(item.source) : null
         const branchSummary = hostedBranchSummary(item)
         const mergeChip = isGitHubPr
-          ? getGitHubMergeChip(item.source)
+          ? getGitHubMergeChip(t, item.source)
           : isGitLabMr
-            ? getGitLabMergeChip(item.source)
+            ? getGitLabMergeChip(t, item.source)
             : null
         return (
           <Pressable
@@ -223,7 +223,7 @@ export function renderMobileTasksProviderItemList(
                     {branchSummary.head}
                   </Text>
                   <Text style={styles.branchMetaBase} numberOfLines={1}>
-                    {translate('tasks.providerItemList.intoBranch', 'into {{base}}', {
+                    {t('tasks.providerItemList.intoBranch', 'into {{base}}', {
                       base: branchSummary.base
                     })}
                   </Text>
@@ -242,7 +242,10 @@ export function renderMobileTasksProviderItemList(
                     <View
                       style={[
                         styles.prSignalChip,
-                        getPrSignalToneStyle(getHostedReviewSignalTone(item.source, 'review'))
+                        getPrSignalToneStyle(
+                          styles,
+                          getHostedReviewSignalTone(item.source, 'review')
+                        )
                       ]}
                     >
                       <Text style={styles.prSignalText} numberOfLines={1}>
@@ -255,15 +258,17 @@ export function renderMobileTasksProviderItemList(
                   <View
                     style={[
                       styles.prSignalChip,
-                      getPrSignalToneStyle(getHostedReviewSignalTone(item.source, 'checks'))
+                      getPrSignalToneStyle(styles, getHostedReviewSignalTone(item.source, 'checks'))
                     ]}
                   >
                     <Text style={styles.prSignalText} numberOfLines={1}>
-                      {getHostedChecksLabel(item.source)}
+                      {getHostedChecksLabel(t, item.source)}
                     </Text>
                   </View>
                   {mergeChip ? (
-                    <View style={[styles.prSignalChip, getPrSignalToneStyle(mergeChip.tone)]}>
+                    <View
+                      style={[styles.prSignalChip, getPrSignalToneStyle(styles, mergeChip.tone)]}
+                    >
                       <Text style={styles.prSignalText} numberOfLines={1}>
                         {mergeChip.label}
                       </Text>
@@ -274,7 +279,7 @@ export function renderMobileTasksProviderItemList(
             </View>
             <View
               style={styles.taskRowTrailing}
-              accessibilityLabel={translate(
+              accessibilityLabel={t(
                 'tasks.providerItemList.kindAndStatus',
                 '{{kind}}, {{status}}',
                 {

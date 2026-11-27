@@ -10,7 +10,6 @@ import { OrcaHookTrustDrawer } from '../components/hook-trust/OrcaHookTrustDrawe
 import { NewWorktreeModalController } from '../new-workspace/creation/modal/NewWorktreeModalController'
 import { hostNewWorktreeSessionRoute } from '../host-new-worktree-session-route'
 import type { Worktree } from '../worktree/workspace-list/workspace-list-types'
-import { useMobileColorScheme } from '../theme/use-mobile-color-scheme'
 import { WorkspaceOptionsSheet } from './workspace-options/workspace-options-sheet'
 import { HostNewBotSheet } from './host-new-bot-sheet'
 import { WorkspaceDetailsSheet } from './workspace-actions/workspace-details-sheet'
@@ -25,7 +24,6 @@ import { useMobileTranslation } from '../i18n/use-mobile-translation'
 
 export function HostScreenOverlays({ controller }: { controller: HostScreenController }) {
   const t = useMobileTranslation()
-  useMobileColorScheme()
   const {
     actions,
     catalog,

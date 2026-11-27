@@ -44,7 +44,7 @@ export function SettingsMenuSections({
   const t = useMobileTranslation()
   return (
     <>
-      <MobileSettingsSection first items={mobileSettingsMenuItems(push)} />
+      <MobileSettingsSection first items={mobileSettingsMenuItems(push, t)} />
 
       {children}
 

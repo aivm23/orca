@@ -11,8 +11,7 @@ import {
   saveLinkOpenMode,
   type MobileLinkOpenMode
 } from '../storage/preferences'
-import { colors } from '../theme/mobile-theme'
-import { useMobileColorScheme } from '../theme/use-mobile-color-scheme'
+import { useMobileColors } from '../theme/use-mobile-color-scheme'
 import { SettingsNote, SettingsScreen, SettingsSection } from './settings-screen-frame'
 
 function linkModeOptions(t: Translate): PickerOption<MobileLinkOpenMode>[] {
@@ -57,7 +56,7 @@ export default function BrowserSettingsScreen({
   onBack?: () => void
 }): React.JSX.Element {
   const t = useMobileTranslation()
-  useMobileColorScheme()
+  const colors = useMobileColors()
   const router = useRouter()
   const [linkMode, setLinkMode] = useState<MobileLinkOpenMode>(DEFAULT_LINK_OPEN_MODE)
   const [pickerOpen, setPickerOpen] = useState(false)

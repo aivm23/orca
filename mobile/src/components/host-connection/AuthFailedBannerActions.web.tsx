@@ -1,8 +1,8 @@
 import { Pressable, Text } from 'react-native'
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
-import { authFailedBannerStyles as styles } from './auth-failed-banner-styles'
-import { useMobileColorScheme } from '../../theme/use-mobile-color-scheme'
+import { authFailedBannerStylesSheet } from './auth-failed-banner-styles'
 import { pressedStyle } from '../../theme/mobile-theme'
+import { useThemedStyles } from '../../theme/themed-styles'
 
 // Offer shell-routed /pair-scan only; web forceReconnect is null and page-host-removal-refusal rejects Remove, so direct users to app for both.
 export function AuthFailedBannerActions({
@@ -13,8 +13,8 @@ export function AuthFailedBannerActions({
   onRepair: () => void
   onRemove: () => void
 }) {
+  const styles = useThemedStyles(authFailedBannerStylesSheet)
   const t = useMobileTranslation()
-  useMobileColorScheme()
   return (
     <>
       <Pressable

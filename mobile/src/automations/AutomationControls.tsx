@@ -1,5 +1,4 @@
 import { useMobileTranslation } from '../i18n/use-mobile-translation'
-import { useMobileColorScheme } from '../theme/use-mobile-color-scheme'
 import { useState, type ReactNode } from 'react'
 import { Pressable, Text, View } from 'react-native'
 import { MobileSegmentedControl } from '../components/controls/MobileSegmentedControl'
@@ -11,8 +10,9 @@ import { NavBarButton } from '../components/nav-bar/NavBarButton'
 import { SettingsNote } from '../settings/settings-screen-frame'
 import { PickerModal, type PickerOption } from '../components/sheets/PickerModal'
 import { pressedStyle } from '../theme/mobile-theme'
-import { automationStyles as styles } from './automation-styles'
+import { automationStylesSheet } from './automation-styles'
 import { FieldTextInput } from '../components/composer-input/FieldTextInput'
+import { useThemedStyles } from '../theme/themed-styles'
 
 export function AutomationButton(props: {
   label: string
@@ -21,7 +21,7 @@ export function AutomationButton(props: {
   primary?: boolean
   destructive?: boolean
 }) {
-  useMobileColorScheme()
+  const styles = useThemedStyles(automationStylesSheet)
   return (
     <Pressable
       accessibilityRole="button"
@@ -56,7 +56,7 @@ export function AutomationField(props: {
   literal?: boolean
   disabled?: boolean
 }) {
-  useMobileColorScheme()
+  const styles = useThemedStyles(automationStylesSheet)
   const literal = props.literal || props.numeric
   return (
     <View style={styles.field}>
@@ -85,8 +85,8 @@ export function AutomationChoice<Value extends string>(props: {
   onSelect: (value: Value) => void
   disabled?: boolean
 }) {
+  const styles = useThemedStyles(automationStylesSheet)
   const t = useMobileTranslation()
-  useMobileColorScheme()
   const [open, setOpen] = useState(false)
   return (
     <View style={styles.field}>
@@ -164,7 +164,6 @@ export function AutomationChoiceRow<Value extends string>(props: {
   options: PickerOption<Value>[]
   onSelect: (value: Value) => void
 }) {
-  useMobileColorScheme()
   const [open, setOpen] = useState(false)
   return (
     <>
@@ -187,7 +186,7 @@ export function AutomationChoiceRow<Value extends string>(props: {
   )
 }
 export function AutomationMetadata({ label, value }: { label: string; value: string }) {
-  useMobileColorScheme()
+  const styles = useThemedStyles(automationStylesSheet)
   return (
     <View style={styles.stack}>
       <Text style={styles.meta}>{label}</Text>
@@ -203,8 +202,8 @@ export function AutomationTabs(props: {
   onSelect: (tab: 'automations' | 'runs') => void
   disabled: boolean
 }) {
+  const styles = useThemedStyles(automationStylesSheet)
   const t = useMobileTranslation()
-  useMobileColorScheme()
   return (
     <MobileSegmentedControl
       fill

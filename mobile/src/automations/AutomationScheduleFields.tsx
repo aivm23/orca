@@ -1,6 +1,5 @@
-import { useMobileTranslation } from '../i18n/use-mobile-translation'
-import { getUiIntlLocale } from '../i18n/ui-intl-locale'
-import { useMobileColorScheme } from '../theme/use-mobile-color-scheme'
+import { useMobileTranslation, useMobileUiLocale } from '../i18n/use-mobile-translation'
+import { intlLocaleFor } from '../i18n/ui-intl-locale'
 import { useState } from 'react'
 import { Text, View } from 'react-native'
 import { describeAutomationSchedule } from '../../../src/shared/automations/scheduling/automation-schedules'
@@ -8,7 +7,8 @@ import { formatAutomationSchedule } from './automation-schedule-label'
 import { buildAutomationCronSchedule } from '../../../src/shared/automations/scheduling/automation-schedule-occurrences'
 import { AutomationChoice, AutomationField } from './AutomationControls'
 import type { AutomationDraft } from './automation-draft'
-import { automationStyles as styles } from './automation-styles'
+import { automationStylesSheet } from './automation-styles'
+import { useThemedStyles } from '../theme/themed-styles'
 
 type Cadence = 'hourly' | 'daily' | 'weekdays' | 'weekly' | 'custom'
 export function AutomationScheduleFields({
@@ -20,8 +20,9 @@ export function AutomationScheduleFields({
   change: (patch: Partial<AutomationDraft>) => void
   disabled: boolean
 }) {
+  const styles = useThemedStyles(automationStylesSheet)
   const t = useMobileTranslation()
-  useMobileColorScheme()
+  const intlLocale = intlLocaleFor(useMobileUiLocale())
   const cadences: { value: Cadence; label: string }[] = [
     { value: 'hourly', label: t('automations.mobile.hourly', 'Hourly') },
     { value: 'daily', label: t('automations.mobile.daily', 'Daily') },
@@ -30,7 +31,7 @@ export function AutomationScheduleFields({
     { value: 'custom', label: t('automations.mobile.customCronOrRRULE', 'Custom cron or RRULE') }
   ]
   const days = Array.from({ length: 7 }, (_, day) =>
-    new Intl.DateTimeFormat(getUiIntlLocale(), { weekday: 'long', timeZone: 'UTC' }).format(
+    new Intl.DateTimeFormat(intlLocale, { weekday: 'long', timeZone: 'UTC' }).format(
       new Date(Date.UTC(2024, 0, 7 + day))
     )
   )
@@ -124,7 +125,7 @@ export function AutomationScheduleFields({
         disabled={disabled}
       />
       <Text style={styles.meta}>
-        {formatAutomationSchedule(draft.rrule)} · {draft.timezone}
+        {formatAutomationSchedule(draft.rrule, t, intlLocale)} · {draft.timezone}
       </Text>
       <Text style={styles.meta}>
         {t(

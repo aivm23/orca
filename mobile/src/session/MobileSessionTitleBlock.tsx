@@ -14,10 +14,11 @@ import type { SessionTitleCard } from './tabs/use-session-title-card'
 import { StatusDot } from '../components/feedback/StatusDot'
 import type { ConnectionState } from '../transport/connection/connection-state'
 import type { ConnectionVerdict } from '../transport/connection/connection-health'
-import { styles } from './mobile-session-styles'
+import { stylesSheet } from './mobile-session-styles'
 import { useMobileTranslation } from '../i18n/use-mobile-translation'
 import { pressedStyle } from '../theme/mobile-theme'
 import { useKeyboardPersistingTaps } from '../platform/keyboard/keyboard-persisting-taps'
+import { useThemedStyles } from '../theme/themed-styles'
 
 /** The session's title and status line. A tap opens a card with the full name, where it lives
  *  and its host, as desktop's tab card does, because a sideways phone cuts the title short. */
@@ -45,6 +46,7 @@ export function MobileSessionTitleBlock({
   showConnectionRetry: boolean
   onRetry: () => void
 }): React.JSX.Element {
+  const styles = useThemedStyles(stylesSheet)
   const t = useMobileTranslation()
   const titleText = (extra?: StyleProp<TextStyle>) => (
     <Text

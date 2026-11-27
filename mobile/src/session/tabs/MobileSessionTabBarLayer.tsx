@@ -7,9 +7,7 @@ import { useReducedMotionEnabled } from '../../platform/accessibility/use-reduce
 import { agentStateLabel, type AgentDotState } from '../../worktree/agent-lineage/agent-row-display'
 import type { Translate } from '../../i18n/mobile-i18n'
 import { mobileForkAccessibleName } from '../fork/mobile-fork-marked-name'
-import { colors } from '../../theme/mobile-theme'
-import { themedStyleSheet } from '../../theme/themed-styles'
-import { useMobileColorScheme } from '../../theme/use-mobile-color-scheme'
+import { themedStyleSheet, useThemedStyles } from '../../theme/themed-styles'
 import { isForkedChatTab, type MobileSessionTabSummary } from './mobile-session-tab-rows'
 import { MobileSessionTabMark } from './MobileSessionTabMark'
 import { MobileForkMarkedName } from '../fork/MobileForkMarkedName'
@@ -40,6 +38,7 @@ function ArrivingTabBarDot({ state }: { state: AgentDotState | undefined }) {
 export const isPathTitle = (title: string) => /[\\/]/.test(title)
 
 function TabBarTitle({ row }: { row: MobileSessionTabSummary }) {
+  const tabBarLayerStyles = useThemedStyles(tabBarLayerStylesSheet)
   if (isForkedChatTab(row.tab)) {
     return (
       <Text style={tabBarLayerStyles.title} numberOfLines={1}>
@@ -70,7 +69,7 @@ export function MobileSessionTabBarLayer({
   /** The open tab, whose dot fades in when its first state lands. */
   live: boolean
 }) {
-  useMobileColorScheme()
+  const tabBarLayerStyles = useThemedStyles(tabBarLayerStylesSheet)
   const state = row.dotState && row.dotState !== 'idle' ? row.dotState : undefined
   return (
     <>
@@ -100,8 +99,10 @@ export function mobileSessionTabBarLabels(
       : t('session.tabBar.tabCount', '{{count}} tabs', { count: tabCount })
   const status = active?.dotState && active.dotState !== 'idle' ? active.dotState : undefined
   const tabLabel = [
-    active && isForkedChatTab(active.tab) ? mobileForkAccessibleName(active.title) : active?.title,
-    status ? agentStateLabel(status) : null
+    active && isForkedChatTab(active.tab)
+      ? mobileForkAccessibleName(active.title, t)
+      : active?.title,
+    status ? agentStateLabel(status, t) : null
   ]
     .filter(Boolean)
     .join(', ')
@@ -117,7 +118,7 @@ export function mobileSessionTabBarLabels(
 }
 
 // The group room's thread bar draws its room with these too.
-export const tabBarLayerStyles = themedStyleSheet(() => ({
+export const tabBarLayerStylesSheet = themedStyleSheet((colors) => ({
   tabContent: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   // Keeps web SVGs from shrinking before the title ellipsizes.
   mark: { flexShrink: 0 },

@@ -1,6 +1,7 @@
+import { intlLocaleFor } from '../i18n/ui-intl-locale'
+import { useMobileTranslation, useMobileUiLocale } from '../i18n/use-mobile-translation'
 import { useAutomationSetupConsent } from './use-automation-setup-consent'
 import { OrcaHookTrustDrawer } from '../components/hook-trust/OrcaHookTrustDrawer'
-import { useMobileColorScheme } from '../theme/use-mobile-color-scheme'
 import { useAutomationRuns, type AutomationRunScope } from './use-automation-runs'
 import { useState, type ReactNode } from 'react'
 import { useAutomationCreateAttempt } from './use-automation-create-attempt'
@@ -32,8 +33,9 @@ import { automationUpdateParams, type AutomationDraft } from './automation-draft
 import type { AutomationTargets } from './automation-target-inventory'
 import { useAutomationCatalog, useStartOnAutomation } from './use-automation-catalog'
 import { automationEditorDraftKey, dropAutomationEditorDraft } from './automation-editor-draft-row'
-import { automationStyles as styles } from './automation-styles'
+import { automationStylesSheet } from './automation-styles'
 import { useAutomationProjectNames } from './use-automation-project-names'
+import { useThemedStyles } from '../theme/themed-styles'
 
 type AutomationView =
   | { kind: 'list' }
@@ -55,7 +57,9 @@ export function AutomationManager(props: {
   /** Filled while the editor is open, so tab and host switches ask before dropping its edits. */
   leaveGuard?: AutomationLeaveSlot
 }) {
-  useMobileColorScheme()
+  const styles = useThemedStyles(automationStylesSheet)
+  const t = useMobileTranslation()
+  const intlLocale = intlLocaleFor(useMobileUiLocale())
   const catalog = useAutomationCatalog(props.hostId, props.client, props.executionHost)
   const startView: AutomationView = props.startInEditor ? { kind: 'editor' } : { kind: 'list' }
   const [view, setView] = useState<AutomationView>(startView)
@@ -270,7 +274,7 @@ export function AutomationManager(props: {
     setView({ kind: 'editor' })
   }
   const bar: AutomationHeaderBar = row
-    ? automationDetailBar(row, allAutomations, {
+    ? automationDetailBar(row, allAutomations, t, intlLocale, {
         disabled,
         onEdit: () => edit(row),
         onRuns: () => allRuns(row.automation.id),

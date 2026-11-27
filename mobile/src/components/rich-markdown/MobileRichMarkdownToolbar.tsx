@@ -17,11 +17,11 @@ import {
   Quote,
   Strikethrough
 } from 'lucide-react-native'
-import { colors, radii, spacing } from '../../theme/mobile-theme'
+import { radii, spacing } from '../../theme/mobile-theme'
 import type { Translate } from '../../i18n/mobile-i18n'
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
-import { themedStyleSheet } from '../../theme/themed-styles'
-import { useMobileColorScheme } from '../../theme/use-mobile-color-scheme'
+import { themedStyleSheet, useThemedStyles } from '../../theme/themed-styles'
+import { useMobileColors } from '../../theme/use-mobile-color-scheme'
 import type { MobileRichMarkdownCommand } from './mobile-rich-markdown-editor-contract'
 
 type ToolbarItem = {
@@ -120,7 +120,8 @@ export const MobileRichMarkdownToolbar = memo(function MobileRichMarkdownToolbar
   onCommand: (command: MobileRichMarkdownCommand) => void
 }) {
   const t = useMobileTranslation()
-  useMobileColorScheme()
+  const colors = useMobileColors()
+  const styles = useThemedStyles(stylesSheet)
   return (
     <View style={styles.toolbar}>
       <ScrollView
@@ -153,7 +154,7 @@ export const MobileRichMarkdownToolbar = memo(function MobileRichMarkdownToolbar
   )
 })
 
-const styles = themedStyleSheet(() => ({
+const stylesSheet = themedStyleSheet((colors) => ({
   toolbar: {
     minHeight: 42,
     borderBottomWidth: StyleSheet.hairlineWidth,

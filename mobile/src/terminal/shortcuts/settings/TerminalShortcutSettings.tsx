@@ -15,13 +15,15 @@ import {
 } from '../../key-input/terminal-custom-keys'
 import { DragReorderList } from '../../../components/reorder/DragReorderList'
 import { useSerializedStoredState } from '../../../storage/use-serialized-stored-state'
-import { colors } from '../../../theme/mobile-theme'
-import { styles } from './terminal-shortcut-settings-styles'
-import { useMobileColorScheme } from '../../../theme/use-mobile-color-scheme'
+import { stylesSheet } from './terminal-shortcut-settings-styles'
+import { useMobileColors } from '../../../theme/use-mobile-color-scheme'
 import { useMobileTranslation } from '../../../i18n/use-mobile-translation'
 import '../../key-input/terminal-accessory-keys'
 import type { TerminalAccessoryKey } from '../../key-input/terminal-accessory-keys'
-import { TERMINAL_ACCESSORY_KEY_DEFINITIONS as TERMINAL_ACCESSORY_KEYS } from '../../key-input/terminal-key-definitions'
+import {
+  TERMINAL_ACCESSORY_KEY_DEFINITIONS as TERMINAL_ACCESSORY_KEYS,
+  terminalAccessoryKeyAccessibilityLabel
+} from '../../key-input/terminal-key-definitions'
 import {
   getDefaultTerminalAccessoryLayout,
   loadTerminalAccessoryLayout,
@@ -31,6 +33,7 @@ import {
 } from '../../key-input/terminal-accessory-layout'
 import { MobileSwitch } from '../../../components/controls/MobileSwitch'
 import { SmartRailRow } from '../../../components/list/SmartRailRow'
+import { useThemedStyles } from '../../../theme/themed-styles'
 
 // Absolutely positioned DragReorderList rows require one fixed height per section.
 const REORDER_ROW_HEIGHT = 56
@@ -44,23 +47,22 @@ function ShortcutBarRow({
   visible: boolean
   onToggle: (visible: boolean) => void
 }): React.JSX.Element {
-  useMobileColorScheme()
+  const styles = useThemedStyles(stylesSheet)
   const t = useMobileTranslation()
+  const name = terminalAccessoryKeyAccessibilityLabel(shortcutKey, t) ?? shortcutKey.label
   return (
     <View style={styles.reorderRowContent}>
       <View style={styles.keycap}>
         <Text style={styles.keycapText}>{shortcutKey.label}</Text>
       </View>
       <View style={styles.rowContent}>
-        <Text style={styles.rowLabel}>{shortcutKey.accessibilityLabel ?? shortcutKey.label}</Text>
+        <Text style={styles.rowLabel}>{name}</Text>
       </View>
       <MobileSwitch
         accessibilityLabel={t(
           'components.terminalShortcutSettings.showShortcut',
           'Show {{label}} shortcut',
-          {
-            label: shortcutKey.accessibilityLabel ?? shortcutKey.label
-          }
+          { label: name }
         )}
         value={visible}
         onValueChange={onToggle}
@@ -82,7 +84,8 @@ export function TerminalShortcutSettings({
   scrollContentHeight,
   onDragActiveChange
 }: Props): React.JSX.Element {
-  useMobileColorScheme()
+  const colors = useMobileColors()
+  const styles = useThemedStyles(stylesSheet)
   const t = useMobileTranslation()
   const hasPad = useDirectionPadAvailable()
   const defaultLayout = useCallback(() => getDefaultTerminalAccessoryLayout(hasPad), [hasPad])

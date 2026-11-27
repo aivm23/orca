@@ -1,15 +1,16 @@
 import { Pressable, Text, View } from 'react-native'
-import { getUiIntlLocale } from '../i18n/ui-intl-locale'
-import { useMobileTranslation } from '../i18n/use-mobile-translation'
-import { mobileSessionReviewCommentStyles as styles } from '../source-control/review/review-notes/mobile-session-review-comment-styles'
-import { colors, pressedStyle } from '../theme/mobile-theme'
-import { useMobileColorScheme } from '../theme/use-mobile-color-scheme'
+import { intlLocaleFor } from '../i18n/ui-intl-locale'
+import { useMobileTranslation, useMobileUiLocale } from '../i18n/use-mobile-translation'
+import { mobileSessionReviewCommentStylesSheet } from '../source-control/review/review-notes/mobile-session-review-comment-styles'
+import { pressedStyle } from '../theme/mobile-theme'
+import { useMobileColors } from '../theme/use-mobile-color-scheme'
 import type { DocumentEditDraftOffer } from './use-document-edit-draft'
+import { useThemedStyles } from '../theme/themed-styles'
 
-function savedAtLabel(savedAt: number): string {
+function savedAtLabel(savedAt: number, locale: string): string {
   const saved = new Date(savedAt)
   const today = saved.toDateString() === new Date().toDateString()
-  return new Intl.DateTimeFormat(getUiIntlLocale(), {
+  return new Intl.DateTimeFormat(locale, {
     ...(today ? {} : { month: 'short', day: 'numeric' }),
     hour: 'numeric',
     minute: '2-digit'
@@ -30,9 +31,11 @@ export function DocumentEditDraftOfferBar({
   onRestore: () => void
   onCopy: () => void
 }) {
-  useMobileColorScheme()
+  const styles = useThemedStyles(mobileSessionReviewCommentStylesSheet)
+  const colors = useMobileColors()
   const t = useMobileTranslation()
-  const time = savedAtLabel(offer.savedAt)
+  const intlLocale = intlLocaleFor(useMobileUiLocale())
+  const time = savedAtLabel(offer.savedAt, intlLocale)
   return (
     <View pointerEvents="box-none" style={[styles.markdownFloatingBar, { bottom }]}>
       <Text

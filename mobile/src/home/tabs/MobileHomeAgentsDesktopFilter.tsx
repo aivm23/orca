@@ -5,8 +5,8 @@ import { PickerModal, type PickerOption } from '../../components/sheets/PickerMo
 import { hostPickerOptions } from '../../host-catalog/selection/use-connected-host-picker'
 import type { Translate } from '../../i18n/mobile-i18n'
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
-import { colors } from '../../theme/mobile-theme'
-import { useMobileColorScheme } from '../../theme/use-mobile-color-scheme'
+import type { MobilePalette } from '../../theme/mobile-theme'
+import { useMobileColors } from '../../theme/use-mobile-color-scheme'
 import type { HostProfile } from '../../host-catalog/host-profile'
 import { useHostDisplay } from '../../host-descriptors/use-host-display'
 import { MobileHomePill } from './MobileHomeHostPill'
@@ -21,6 +21,7 @@ export function AgentsDesktopFilter(props: {
   onSelect: (hostId: string | null) => void
 }) {
   const t = useMobileTranslation()
+  const colors = useMobileColors()
   const [open, setOpen] = useState(false)
   return (
     <>
@@ -28,7 +29,7 @@ export function AgentsDesktopFilter(props: {
       <PickerModal
         visible={open}
         title={t('agents.desktops.pickerTitle', 'Show agents on')}
-        options={desktopFilterOptions(props.hosts, props.summaries, t)}
+        options={desktopFilterOptions(props.hosts, props.summaries, t, colors)}
         selected={props.selected ?? ALL_DESKTOPS}
         onSelect={(value) => props.onSelect(value === ALL_DESKTOPS ? null : value)}
         onClose={() => setOpen(false)}
@@ -40,7 +41,8 @@ export function AgentsDesktopFilter(props: {
 function desktopFilterOptions(
   hosts: readonly HostProfile[],
   summaries: readonly AgentListHostSummary[],
-  t: Translate
+  t: Translate,
+  colors: MobilePalette
 ): PickerOption[] {
   const agentCount = (count: number) =>
     count === 1
@@ -90,7 +92,7 @@ function DesktopPill(props: {
   onOpen: () => void
 }) {
   const t = useMobileTranslation()
-  useMobileColorScheme()
+  const colors = useMobileColors()
   const selected = props.hosts.find((host) => host.id === props.selected) ?? null
   const title = useHostDisplay(selected).title
   const label = selected ? title : t('agents.desktops.all', 'All desktops')

@@ -1,12 +1,12 @@
 import { ActivityIndicator, Pressable, Text, View } from 'react-native'
 import { Check, Download, Trash2 } from 'lucide-react-native'
-import { colors, feedback, radii, spacing, typography } from '../../theme/mobile-theme'
-import { themedStyleSheet } from '../../theme/themed-styles'
-import { useMobileColorScheme } from '../../theme/use-mobile-color-scheme'
+import { feedback, radii, spacing, typography } from '../../theme/mobile-theme'
+import { themedStyleSheet, useThemedStyles } from '../../theme/themed-styles'
+import { useMobileColors } from '../../theme/use-mobile-color-scheme'
 import { ListGroup, ListRow } from '../../components/list/ListGroup'
 import type { Translate } from '../../i18n/mobile-i18n'
-import { getUiIntlLocale } from '../../i18n/ui-intl-locale'
-import { useMobileTranslation } from '../../i18n/use-mobile-translation'
+import { intlLocaleFor } from '../../i18n/ui-intl-locale'
+import { useMobileTranslation, useMobileUiLocale } from '../../i18n/use-mobile-translation'
 import {
   cloudModelNeedsKey,
   dictationModelRowAction,
@@ -25,32 +25,32 @@ type Props = {
   onDelete: (model: MobileSpeechModel) => void
 }
 
-function formatSize(bytes: number | null | undefined, t: Translate): string {
+function formatSize(bytes: number | null | undefined, t: Translate, locale: string): string {
   if (!bytes) {
     return ''
   }
   return t('components.voiceModelList.modelSize', '{{size}} MB', {
-    size: Math.round(bytes / 1_000_000).toLocaleString(getUiIntlLocale())
+    size: Math.round(bytes / 1_000_000).toLocaleString(locale)
   })
 }
 
-function modelMeta(model: MobileSpeechModel, t: Translate): string {
+function modelMeta(model: MobileSpeechModel, t: Translate, locale: string): string {
   if (model.provider === 'openai') {
     return 'OpenAI API'
   }
   const inFlight = isModelInFlight(model)
   if (inFlight && model.progress != null) {
     return t('components.voiceModelList.modelProgress', '{{size}} · {{progress}}%', {
-      size: formatSize(model.sizeBytes, t),
-      progress: Math.round(model.progress * 100).toLocaleString(getUiIntlLocale())
+      size: formatSize(model.sizeBytes, t, locale),
+      progress: Math.round(model.progress * 100).toLocaleString(locale)
     })
   }
   if (model.status === 'extracting') {
     return t('components.voiceModelList.modelExtracting', '{{size}} · extracting…', {
-      size: formatSize(model.sizeBytes, t)
+      size: formatSize(model.sizeBytes, t, locale)
     })
   }
-  return formatSize(model.sizeBytes, t)
+  return formatSize(model.sizeBytes, t, locale)
 }
 
 // Share model size/progress/recommendation/selection/download/delete rows between setup and Voice settings.
@@ -62,8 +62,10 @@ export function VoiceModelList({
   onDownload,
   onDelete
 }: Props): React.JSX.Element {
-  useMobileColorScheme()
+  const colors = useMobileColors()
+  const styles = useThemedStyles(stylesSheet)
   const t = useMobileTranslation()
+  const intlLocale = intlLocaleFor(useMobileUiLocale())
   return (
     <View style={disabled ? styles.disabled : undefined} pointerEvents={disabled ? 'none' : 'auto'}>
       <ListGroup>
@@ -78,7 +80,7 @@ export function VoiceModelList({
             <ListRow
               key={model.id}
               title={model.label ?? model.id}
-              subtitle={modelMeta(model, t) || undefined}
+              subtitle={modelMeta(model, t, intlLocale) || undefined}
               detail={
                 model.recommended ? (
                   <Text style={styles.recommended}>
@@ -88,7 +90,7 @@ export function VoiceModelList({
               }
               accessory={
                 action === 'needs-api-key' ? (
-                  <Text style={styles.modelStateText}>{cloudModelNeedsKey()}</Text>
+                  <Text style={styles.modelStateText}>{cloudModelNeedsKey(t)}</Text>
                 ) : action === 'in-use' || action === 'use' ? (
                   <View style={styles.readyActions}>
                     {action === 'in-use' ? (
@@ -189,7 +191,7 @@ export function VoiceModelList({
 // Grows the 34 pt action buttons to 44 pt tall without overlapping across their 4 pt gap.
 const ACTION_HIT_SLOP = { top: 5, bottom: 5, left: 2, right: 2 } as const
 
-const styles = themedStyleSheet(() => ({
+const stylesSheet = themedStyleSheet((colors) => ({
   disabled: { opacity: feedback.disabledOpacity },
   recommended: { color: colors.statusGreen, fontSize: 11, fontWeight: '700' },
   modelStateText: { color: colors.textMuted, fontSize: typography.metaSize, flexShrink: 1 },

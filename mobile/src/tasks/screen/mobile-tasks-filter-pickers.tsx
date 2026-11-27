@@ -1,22 +1,20 @@
 import type { ConnectionPresentationModel } from '../screen-state/use-mobile-tasks-connection-presentation'
-import { translate } from '../../i18n/mobile-i18n'
 import { BottomDrawer } from '../../components/bottom-drawer/BottomDrawer'
 import { View, Text, ActivityIndicator } from 'react-native'
-import { colors } from '../../theme/mobile-theme'
 import { PickerModal } from '../../components/sheets/PickerModal'
 import { ListGroup, ListRow } from '../../components/list/ListGroup'
 import { linearWorkspaceSelect } from '../screen-state/mobile-task-runtime-operations'
 import { linearAccountClient } from '../task-list/linear-account-host'
-import { styles } from '../mobile-tasks-legacy-styles'
-import { JIRA_FILTER_OPTIONS } from '../task-list/mobile-task-view-options'
+import { jiraFilterOptions } from '../task-list/mobile-task-view-options'
 import {
-  GITLAB_VIEW_OPTIONS,
-  GITLAB_FILTER_OPTIONS,
-  LINEAR_FILTER_OPTIONS,
+  gitlabViewOptions,
+  gitlabFilterOptions,
+  linearFilterOptions,
   TASK_SECONDARY_DRAWER_Z_INDEX
 } from '../task-list/mobile-tasks-options'
 
 export function renderMobileTasksGitHubProjectFieldsPicker(model: ConnectionPresentationModel) {
+  const { styles, t } = model
   const {
     githubProjectAvailableSummaryFields,
     githubProjectHiddenFieldIds,
@@ -32,10 +30,10 @@ export function renderMobileTasksGitHubProjectFieldsPicker(model: ConnectionPres
     >
       <View style={styles.sheetHeader}>
         <Text style={styles.sheetTitle}>
-          {translate('tasks.filterPickers.fieldsTitle', 'Project Fields')}
+          {t('tasks.filterPickers.fieldsTitle', 'Project Fields')}
         </Text>
         <Text style={styles.sheetSubtitle}>
-          {translate(
+          {t(
             'tasks.filterPickers.fieldsSubtitle',
             'Choose which Project fields appear on item cards.'
           )}
@@ -43,7 +41,7 @@ export function renderMobileTasksGitHubProjectFieldsPicker(model: ConnectionPres
       </View>
       {githubProjectAvailableSummaryFields.length === 0 ? (
         <Text style={styles.repoPickerSubtitle}>
-          {translate('tasks.filterPickers.noFields', 'This view has no extra fields to show.')}
+          {t('tasks.filterPickers.noFields', 'This view has no extra fields to show.')}
         </Text>
       ) : (
         <ListGroup>
@@ -55,8 +53,8 @@ export function renderMobileTasksGitHubProjectFieldsPicker(model: ConnectionPres
                 title={field.name}
                 subtitle={
                   visible
-                    ? translate('tasks.filterPickers.fieldShown', 'Shown on cards')
-                    : translate('tasks.filterPickers.fieldHidden', 'Hidden from cards')
+                    ? t('tasks.filterPickers.fieldShown', 'Shown on cards')
+                    : t('tasks.filterPickers.fieldHidden', 'Hidden from cards')
                 }
                 selected={visible}
                 accessibilityRole="checkbox"
@@ -71,6 +69,7 @@ export function renderMobileTasksGitHubProjectFieldsPicker(model: ConnectionPres
 }
 
 export function renderMobileTasksGitLabViewPicker(model: ConnectionPresentationModel) {
+  const { t } = model
   const {
     gitlabView,
     setAppliedQuery,
@@ -83,8 +82,8 @@ export function renderMobileTasksGitLabViewPicker(model: ConnectionPresentationM
   return (
     <PickerModal
       visible={taskUiReady && showGitLabViewPicker}
-      title={translate('tasks.filterPickers.gitlabView', 'GitLab View')}
-      options={GITLAB_VIEW_OPTIONS}
+      title={t('tasks.filterPickers.gitlabView', 'GitLab View')}
+      options={gitlabViewOptions(t)}
       selected={gitlabView}
       onSelect={(view) => {
         setGitlabView(view)
@@ -100,11 +99,12 @@ export function renderMobileTasksGitLabViewPicker(model: ConnectionPresentationM
 }
 
 export function renderMobileTasksGitLabFilterPicker(model: ConnectionPresentationModel) {
+  const { t } = model
   return (
     <PickerModal
       visible={model.taskUiReady && model.showGitLabFilterPicker}
-      title={translate('tasks.filterPickers.gitlabFilter', 'GitLab Filter')}
-      options={GITLAB_FILTER_OPTIONS}
+      title={t('tasks.filterPickers.gitlabFilter', 'GitLab Filter')}
+      options={gitlabFilterOptions(t)}
       selected={model.gitlabFilter}
       onSelect={model.setGitlabFilter}
       onClose={() => model.setShowGitLabFilterPicker(false)}
@@ -113,6 +113,7 @@ export function renderMobileTasksGitLabFilterPicker(model: ConnectionPresentatio
 }
 
 export function renderMobileTasksLinearFilterPicker(model: ConnectionPresentationModel) {
+  const { t } = model
   const {
     linearFilter,
     persistTaskResumeState,
@@ -126,8 +127,8 @@ export function renderMobileTasksLinearFilterPicker(model: ConnectionPresentatio
   return (
     <PickerModal
       visible={taskUiReady && showLinearFilterPicker}
-      title={translate('tasks.filterPickers.linearFilter', 'Linear Filter')}
-      options={LINEAR_FILTER_OPTIONS}
+      title={t('tasks.filterPickers.linearFilter', 'Linear Filter')}
+      options={linearFilterOptions(t)}
       selected={linearFilter}
       onSelect={(filter) => {
         setLinearFilter(filter)
@@ -141,6 +142,7 @@ export function renderMobileTasksLinearFilterPicker(model: ConnectionPresentatio
 }
 
 export function renderMobileTasksLinearWorkspacePicker(model: ConnectionPresentationModel) {
+  const { t } = model
   const {
     client,
     linearAccountBindingRef,
@@ -157,7 +159,7 @@ export function renderMobileTasksLinearWorkspacePicker(model: ConnectionPresenta
   return (
     <PickerModal
       visible={taskUiReady && showLinearWorkspacePicker}
-      title={translate('tasks.filterPickers.linearWorkspace', 'Linear Workspace')}
+      title={t('tasks.filterPickers.linearWorkspace', 'Linear Workspace')}
       options={linearWorkspaceOptions}
       selected={selectedLinearWorkspaceId ?? ''}
       onSelect={(workspaceId) => {
@@ -171,10 +173,7 @@ export function renderMobileTasksLinearWorkspacePicker(model: ConnectionPresenta
               setError(
                 err instanceof Error
                   ? err.message
-                  : translate(
-                      'tasks.filterPickers.switchWorkspaceFailed',
-                      'Failed to switch workspace'
-                    )
+                  : t('tasks.filterPickers.switchWorkspaceFailed', 'Failed to switch workspace')
               )
             })
         }
@@ -185,6 +184,7 @@ export function renderMobileTasksLinearWorkspacePicker(model: ConnectionPresenta
 }
 
 export function renderMobileTasksLinearTeamPicker(model: ConnectionPresentationModel) {
+  const { styles, t } = model
   const {
     linearTeams,
     persistLinearTeamSelection,
@@ -201,21 +201,19 @@ export function renderMobileTasksLinearTeamPicker(model: ConnectionPresentationM
       onClose={() => setShowLinearTeamPicker(false)}
     >
       <View style={styles.sheetHeader}>
-        <Text style={styles.sheetTitle}>
-          {translate('tasks.filterPickers.teamsTitle', 'Linear Teams')}
-        </Text>
+        <Text style={styles.sheetTitle}>{t('tasks.filterPickers.teamsTitle', 'Linear Teams')}</Text>
         <Text style={styles.sheetSubtitle}>
-          {translate('tasks.filterPickers.teamsSubtitle', 'Choose which teams appear in Tasks.')}
+          {t('tasks.filterPickers.teamsSubtitle', 'Choose which teams appear in Tasks.')}
         </Text>
       </View>
       <ListGroup>
         <ListRow
           key="all"
-          title={translate('tasks.filterPickers.allTeams', 'All teams')}
+          title={t('tasks.filterPickers.allTeams', 'All teams')}
           subtitle={
             count === 1
-              ? translate('tasks.filterPickers.teams_one', '{{count}} team', { count })
-              : translate('tasks.filterPickers.teams_other', '{{count}} teams', { count })
+              ? t('tasks.filterPickers.teams_one', '{{count}} team', { count })
+              : t('tasks.filterPickers.teams_other', '{{count}} teams', { count })
           }
           selected={selectedLinearTeamIds.size === linearTeams.length}
           accessibilityRole="checkbox"
@@ -254,6 +252,7 @@ export function renderMobileTasksLinearTeamPicker(model: ConnectionPresentationM
 }
 
 export function renderMobileTasksLinearStatusPicker(model: ConnectionPresentationModel) {
+  const { styles, t, colors } = model
   const {
     linearStates,
     linearStatesError,
@@ -272,11 +271,11 @@ export function renderMobileTasksLinearStatusPicker(model: ConnectionPresentatio
     >
       <View style={styles.sheetHeader}>
         <Text style={styles.sheetTitle}>
-          {translate('tasks.filterPickers.changeStatus', 'Change Status')}
+          {t('tasks.filterPickers.changeStatus', 'Change Status')}
         </Text>
         <Text style={styles.sheetSubtitle}>
           {linearStatusPickerItem?.source.identifier ??
-            translate('tasks.filterPickers.linearIssue', 'Linear issue')}
+            t('tasks.filterPickers.linearIssue', 'Linear issue')}
         </Text>
       </View>
       <ListGroup>
@@ -284,14 +283,14 @@ export function renderMobileTasksLinearStatusPicker(model: ConnectionPresentatio
           <View style={styles.detailLoadingInline}>
             <ActivityIndicator size="small" color={colors.textSecondary} />
             <Text style={styles.detailMuted}>
-              {translate('tasks.filterPickers.loadingStates', 'Loading states...')}
+              {t('tasks.filterPickers.loadingStates', 'Loading states...')}
             </Text>
           </View>
         ) : linearStatesError ? (
           <Text style={[styles.emptyInlineText, styles.errorText]}>{linearStatesError}</Text>
         ) : linearStates.length === 0 ? (
           <Text style={styles.emptyInlineText}>
-            {translate('tasks.filterPickers.noStates', 'No states available')}
+            {t('tasks.filterPickers.noStates', 'No states available')}
           </Text>
         ) : (
           linearStates.map((state) => (
@@ -329,6 +328,7 @@ export function renderMobileTasksLinearStatusPicker(model: ConnectionPresentatio
 }
 
 export function renderMobileTasksJiraFilterPicker(model: ConnectionPresentationModel) {
+  const { t } = model
   const {
     jiraFilter,
     persistTaskResumeState,
@@ -342,8 +342,8 @@ export function renderMobileTasksJiraFilterPicker(model: ConnectionPresentationM
   return (
     <PickerModal
       visible={taskUiReady && showJiraFilterPicker}
-      title={translate('tasks.filterPickers.jiraFilter', 'Jira Filter')}
-      options={JIRA_FILTER_OPTIONS}
+      title={t('tasks.filterPickers.jiraFilter', 'Jira Filter')}
+      options={jiraFilterOptions(t)}
       selected={jiraFilter}
       onSelect={(filter) => {
         setJiraFilter(filter)
@@ -357,10 +357,11 @@ export function renderMobileTasksJiraFilterPicker(model: ConnectionPresentationM
 }
 
 export function renderMobileTasksJiraSitePicker(model: ConnectionPresentationModel) {
+  const { t } = model
   return (
     <PickerModal
       visible={model.taskUiReady && model.showJiraSitePicker}
-      title={translate('tasks.filterPickers.jiraSite', 'Jira Site')}
+      title={t('tasks.filterPickers.jiraSite', 'Jira Site')}
       options={model.jiraSiteOptions}
       selected={model.jiraConnection.selection ?? ''}
       onSelect={(siteId) => {

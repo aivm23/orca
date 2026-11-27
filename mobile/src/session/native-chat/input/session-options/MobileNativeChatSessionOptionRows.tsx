@@ -1,9 +1,9 @@
 import type { ReactElement, ReactNode } from 'react'
 import { Pressable, Text, View } from 'react-native'
 import { ShieldAlert, type LucideIcon } from 'lucide-react-native'
-import { colors, radii, spacing, typography } from '../../../../theme/mobile-theme'
-import { themedStyleSheet } from '../../../../theme/themed-styles'
-import { useMobileColorScheme } from '../../../../theme/use-mobile-color-scheme'
+import { radii, spacing, typography } from '../../../../theme/mobile-theme'
+import { themedStyleSheet, useThemedStyles } from '../../../../theme/themed-styles'
+import { useMobileColors } from '../../../../theme/use-mobile-color-scheme'
 import { useMobileTranslation } from '../../../../i18n/use-mobile-translation'
 import type { Translate } from '../../../../i18n/mobile-i18n'
 import { LIST_ROW_PADDING, ListRow } from '../../../../components/list/ListGroup'
@@ -21,12 +21,12 @@ import {
   loneFastTier,
   speedButtonTiers
 } from '../../../../../../src/shared/native-chat/input/session-options/native-chat-session-speed-tiers'
-import { sayMobileNativeChatSessionOption as say } from './native-chat-session-option-copy'
+import { mobileNativeChatSessionOptionSay } from './native-chat-session-option-copy'
 import { orderEffortLevels } from '../../../../../../src/shared/agent-session/options/view/effort-level-order'
 import { MobileSwitch } from '../../../../components/controls/MobileSwitch'
 
 export function SessionOptionCaption({ children }: { children: string }): React.JSX.Element {
-  useMobileColorScheme()
+  const styles = useThemedStyles(stylesSheet)
   return <Text style={styles.caption}>{children}</Text>
 }
 
@@ -50,7 +50,8 @@ export function ModelPill({
   disabled: boolean
   onPress: () => void
 }): React.JSX.Element {
-  useMobileColorScheme()
+  const colors = useMobileColors()
+  const styles = useThemedStyles(stylesSheet)
   // A held pick's clock never hides the full-access warning.
   const PillIcon = Icon ?? (warning ? ShieldAlert : leading)
   return (
@@ -82,7 +83,7 @@ export function ModelPill({
 
 /** A trailing value in a colour of its own, as Full access reads in amber. */
 function TintedValue({ value, color }: { value: string; color: string }): React.JSX.Element {
-  useMobileColorScheme()
+  const styles = useThemedStyles(stylesSheet)
   return (
     <Text style={[styles.value, { color }]} numberOfLines={1}>
       {value}
@@ -168,6 +169,7 @@ export function descriptorRowElements(
   }: DescriptorRowsProps,
   t: Translate
 ): ReactElement[] {
+  const say = mobileNativeChatSessionOptionSay(t)
   const locked = disabled || !descriptor.settable
   // Why: flip-only and agent-picker options are actions, not values or radio choices.
   if (descriptor.action) {
@@ -265,7 +267,7 @@ export function DescriptorRows(props: DescriptorRowsProps): React.JSX.Element {
   return <>{descriptorRowElements(props, t)}</>
 }
 
-const styles = themedStyleSheet(() => ({
+const stylesSheet = themedStyleSheet((colors) => ({
   pill: {
     flexDirection: 'row',
     alignItems: 'center',

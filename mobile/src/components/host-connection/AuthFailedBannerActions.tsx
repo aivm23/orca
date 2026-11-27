@@ -1,8 +1,9 @@
 import { Pressable, Text } from 'react-native'
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
-import { colors, pressedStyle } from '../../theme/mobile-theme'
-import { useMobileColorScheme } from '../../theme/use-mobile-color-scheme'
-import { authFailedBannerStyles as styles } from './auth-failed-banner-styles'
+import { pressedStyle } from '../../theme/mobile-theme'
+import { useMobileColors } from '../../theme/use-mobile-color-scheme'
+import { authFailedBannerStylesSheet } from './auth-failed-banner-styles'
+import { useThemedStyles } from '../../theme/themed-styles'
 
 // Native offers reconnect/re-pair/remove; web sibling offers only shell-routed re-pair because reconnect is null and removal refuses.
 export function AuthFailedBannerActions({
@@ -16,8 +17,9 @@ export function AuthFailedBannerActions({
   onRepair: () => void
   onRemove: () => void
 }) {
+  const styles = useThemedStyles(authFailedBannerStylesSheet)
   const t = useMobileTranslation()
-  useMobileColorScheme()
+  const colors = useMobileColors()
   return (
     <>
       {canRetry && (

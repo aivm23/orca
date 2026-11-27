@@ -9,11 +9,12 @@ import { hostBotsKey, readHostBots, type HostBotsRead } from '../bots/host-bots-
 import { Text, View } from 'react-native'
 import { useMobileTranslation } from '../i18n/use-mobile-translation'
 import { AutomationButton } from './AutomationControls'
-import { automationStyles as styles } from './automation-styles'
+import { automationStylesSheet } from './automation-styles'
 import type { MobileAutomationRow } from './automation-reply-schema'
 import { useAutomationSheet } from './AutomationSheets'
 import { BotAutomationEditor } from './BotAutomationEditor'
 import type { AutomationLeaveSlot } from './AutomationEditorNavigation'
+import { useThemedStyles } from '../theme/themed-styles'
 
 export function AutomationPageBotEditor(props: {
   row: MobileAutomationRow
@@ -26,6 +27,7 @@ export function AutomationPageBotEditor(props: {
   onSaved: (row: MobileAutomationRow) => void
   leaveGuard?: AutomationLeaveSlot
 }) {
+  const styles = useThemedStyles(automationStylesSheet)
   const t = useMobileTranslation()
   const { row, client } = props
   const key = hostBotsKey(props.hostId, props.executionHost)

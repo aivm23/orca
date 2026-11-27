@@ -1,4 +1,4 @@
-import { colors, feedback, radii, spacing, typography } from '../../theme/mobile-theme'
+import { feedback, radii, spacing, typography, type MobilePalette } from '../../theme/mobile-theme'
 import { themedStyleSheet } from '../../theme/themed-styles'
 
 /** Round controls on an action row: attach, mic, Send/Stop. */
@@ -38,16 +38,16 @@ const labelControl = {
 } as const
 
 // A field with no controls of its own is told apart by its edge alone, so it draws inputBorder (3:1).
-const edge = (borderColor: string) =>
+const edge = (colors: MobilePalette, borderColor: string) =>
   ({ borderWidth: 1, borderColor, backgroundColor: colors.composerSurface }) as const
 
 // The box owns the focus ring, so the browser's own ring on the text inside is dropped.
 const noOwnRing = { outlineWidth: 0 } as const
 
 // The chat composer's look, shared by every text input so they cannot drift apart; plain fields add the edge.
-export const composerInputStyles = themedStyleSheet(() => ({
+export const composerInputStylesSheet = themedStyleSheet((colors) => ({
   box: {
-    ...edge(colors.composerBorder),
+    ...edge(colors, colors.composerBorder),
     padding: spacing.md,
     borderRadius: radii.floating
   },
@@ -63,7 +63,7 @@ export const composerInputStyles = themedStyleSheet(() => ({
     outlineWidth: 1
   },
   fieldInput: {
-    ...edge(colors.inputBorder),
+    ...edge(colors, colors.inputBorder),
     borderRadius: radii.control,
     color: colors.textPrimary
   },
@@ -140,7 +140,7 @@ export const composerInputStyles = themedStyleSheet(() => ({
     opacity: feedback.pressedOpacity
   },
   field: {
-    ...edge(colors.inputBorder),
+    ...edge(colors, colors.inputBorder),
     minHeight: FIELD_MIN_HEIGHT,
     flexDirection: 'row',
     alignItems: 'center',

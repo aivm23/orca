@@ -30,7 +30,7 @@ import {
   renderInline,
   type MarkdownInlineContext
 } from '../parsing/mobile-markdown-inline'
-import { MARKDOWN_TONES, scaledMarkdownText, styles } from '../mobile-markdown-styles'
+import { DEFAULT_MARKDOWN_TONE, scaledMarkdownText } from '../mobile-markdown-styles'
 import { MarkdownText } from '../mobile-markdown-text'
 import { codeFenceClosed } from './mobile-markdown-code-nodes'
 import { plainText } from '../parsing/mobile-markdown-plain-text'
@@ -40,14 +40,16 @@ import { MobileMarkdownCodeBlock } from './MobileMarkdownCodeBlock'
 import { MobileMarkdownDetails } from './MobileMarkdownDetails'
 import { MobileMarkdownMath } from '../math/MobileMarkdownMath'
 import { drawnBlock } from './mobile-markdown-drawn-blocks'
-import { translate } from '../../../i18n/mobile-i18n'
-import { colors, pressedStyle } from '../../../theme/mobile-theme'
+import type { Translate } from '../../../i18n/mobile-i18n'
+import { pressedStyle, type MobilePalette } from '../../../theme/mobile-theme'
 
 /** Prose base size — passed to MermaidDiagram fallback mono text. */
 const MERMAID_BASE = 13
 
 /** A field added here is compared in mobile-markdown-drawn-blocks' `sameContext` too. */
 export type MarkdownBlockContext = MarkdownInlineContext & {
+  colors: MobilePalette
+  t: Translate
   /** The text is still arriving: a diagram stays code until it stops. */
   growing: boolean
   /** Multiplies prose line heights; code keeps its own. */
@@ -94,9 +96,9 @@ function renderList(node: List, key: number, ctx: MarkdownBlockContext, depth: n
   const nested = mobileMarkdownNestedBlocks(node, depth)
   const itemText: ParagraphText = { style: ctx.listText, selectable: true }
   return (
-    <View key={key} style={styles.list}>
+    <View key={key} style={ctx.styles.list}>
       {node.children.map((item, itemIndex) => (
-        <View key={itemIndex} style={styles.listItem}>
+        <View key={itemIndex} style={ctx.styles.listItem}>
           {item.checked == null ? (
             <NativeText style={ctx.listMarker}>
               {node.ordered ? `${item.data?.value ?? (node.start ?? 1) + itemIndex}.` : '•'}
@@ -111,18 +113,26 @@ function renderList(node: List, key: number, ctx: MarkdownBlockContext, depth: n
               aria-checked={Boolean(item.checked)}
               aria-disabled
               style={[
-                styles.taskMarker,
-                { height: styles.listText.lineHeight * ctx.textScale * ctx.lineSpacing }
+                ctx.styles.taskMarker,
+                { height: ctx.styles.listText.lineHeight * ctx.textScale * ctx.lineSpacing }
               ]}
             >
               {item.checked ? (
-                <SquareCheck size={14 * ctx.textScale} color={colors.accentBlue} strokeWidth={2} />
+                <SquareCheck
+                  size={14 * ctx.textScale}
+                  color={ctx.colors.accentBlue}
+                  strokeWidth={2}
+                />
               ) : (
-                <Square size={14 * ctx.textScale} color={colors.textSecondary} strokeWidth={2} />
+                <Square
+                  size={14 * ctx.textScale}
+                  color={ctx.colors.textSecondary}
+                  strokeWidth={2}
+                />
               )}
             </View>
           )}
-          <View style={styles.listItemBody}>
+          <View style={ctx.styles.listItemBody}>
             {renderBlocks(nested[itemIndex]!.nodes, ctx, itemText, nested[itemIndex]!.depth)}
           </View>
         </View>
@@ -147,25 +157,25 @@ function renderTable(node: Table, key: number, ctx: MarkdownBlockContext): React
     ctx.textScale
   )
   // A table keeps its own dark surface, so its spans keep the default palette.
-  const cellCtx = { ...ctx, tone: MARKDOWN_TONES.default }
+  const cellCtx = { ...ctx, tone: DEFAULT_MARKDOWN_TONE }
   return (
     <ScrollView
       key={key}
       horizontal
       showsHorizontalScrollIndicator={false}
-      contentContainerStyle={styles.tableScroll}
+      contentContainerStyle={ctx.styles.tableScroll}
     >
-      <View style={styles.table}>
+      <View style={ctx.styles.table}>
         {rows.map((cells, rowIndex) => (
-          <View key={rowIndex} style={styles.tableRow}>
+          <View key={rowIndex} style={ctx.styles.tableRow}>
             {columnWidths.map((width, cellIndex) => (
               <MarkdownText
                 key={cellIndex}
                 selectable
                 style={[
-                  styles.tableCell,
-                  rowIndex === 0 ? styles.tableHeader : null,
-                  scaledMarkdownText(styles.tableCell, ctx.textScale, ctx.lineSpacing),
+                  ctx.styles.tableCell,
+                  rowIndex === 0 ? ctx.styles.tableHeader : null,
+                  scaledMarkdownText(ctx.styles.tableCell, ctx.textScale, ctx.lineSpacing),
                   ctx.fontFamily ? { fontFamily: ctx.fontFamily } : null,
                   { width, textAlign: node.align?.[cellIndex] ?? 'left' }
                 ]}
@@ -232,14 +242,14 @@ function renderBlock(
         return (
           <Pressable
             key={key}
-            style={({ pressed }) => [styles.imageFrame, pressed && pressedStyle]}
+            style={({ pressed }) => [ctx.styles.imageFrame, pressed && pressedStyle]}
             onPress={() => openMarkdownHref(only.url, ctx)}
             onLongPress={ctx.rowLongPress}
           >
-            <NativeText style={styles.link}>
-              {only.alt || translate('components.markdownBlocks.openImage', 'Open image')}
+            <NativeText style={ctx.styles.link}>
+              {only.alt || ctx.t('components.markdownBlocks.openImage', 'Open image')}
             </NativeText>
-            <NativeText style={styles.imageCaption} numberOfLines={1}>
+            <NativeText style={ctx.styles.imageCaption} numberOfLines={1}>
               {only.url}
             </NativeText>
           </Pressable>
@@ -257,14 +267,18 @@ function renderBlock(
           key={key}
           selectable
           style={[
-            styles.heading,
-            node.depth === 1 ? styles.headingTitle : node.depth === 2 ? styles.headingLarge : null,
+            ctx.styles.heading,
+            node.depth === 1
+              ? ctx.styles.headingTitle
+              : node.depth === 2
+                ? ctx.styles.headingLarge
+                : null,
             scaledMarkdownText(
               node.depth === 1
-                ? styles.headingTitle
+                ? ctx.styles.headingTitle
                 : node.depth === 2
-                  ? styles.headingLarge
-                  : styles.heading,
+                  ? ctx.styles.headingLarge
+                  : ctx.styles.heading,
               ctx.textScale,
               ctx.lineSpacing
             ),
@@ -282,14 +296,14 @@ function renderBlock(
           {renderBlocks(nested!.nodes, ctx, { style: text.style, selectable: true }, nested!.depth)}
         </MobileMarkdownCallout>
       ) : (
-        <View key={key} style={styles.quote}>
+        <View key={key} style={ctx.styles.quote}>
           {renderBlocks(
             nested!.nodes,
             ctx,
             {
               style: [
-                styles.quoteText,
-                scaledMarkdownText(styles.quoteText, ctx.textScale, ctx.lineSpacing),
+                ctx.styles.quoteText,
+                scaledMarkdownText(ctx.styles.quoteText, ctx.textScale, ctx.lineSpacing),
                 ctx.fontFamily ? { fontFamily: ctx.fontFamily } : null,
                 ctx.tone.secondary
               ],
@@ -317,7 +331,7 @@ function renderBlock(
     case 'table':
       return renderTable(node, key, ctx)
     case 'thematicBreak':
-      return <View key={key} style={styles.rule} />
+      return <View key={key} style={ctx.styles.rule} />
     case 'details':
       return (
         <MobileMarkdownDetails
@@ -327,7 +341,7 @@ function renderBlock(
           summary={
             node.summary.length > 0
               ? renderInline(node.summary, ctx)
-              : translate('pullRequest.markdownBlocks.details', 'Details')
+              : ctx.t('pullRequest.markdownBlocks.details', 'Details')
           }
         >
           {renderBlocks(nested!.nodes, ctx, text, nested!.depth)}
@@ -335,9 +349,9 @@ function renderBlock(
       )
     case 'footnoteDefinition':
       return (
-        <View key={key} style={styles.listItem}>
+        <View key={key} style={ctx.styles.listItem}>
           <NativeText style={ctx.listMarker}>{`${node.label ?? node.identifier}.`}</NativeText>
-          <View style={styles.listItemBody}>
+          <View style={ctx.styles.listItemBody}>
             {renderBlocks(
               nested!.nodes,
               ctx,

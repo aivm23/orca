@@ -11,7 +11,7 @@ import {
   nativeChatSessionChoiceShortLabel,
   nativeChatSessionOptionLabel
 } from '../../../../../../src/shared/native-chat/input/session-options/native-chat-session-option-labels'
-import { sayMobileNativeChatSessionOption as say } from './native-chat-session-option-copy'
+import { mobileNativeChatSessionOptionSay } from './native-chat-session-option-copy'
 import { SessionOptionCaption } from './MobileNativeChatSessionOptionRows'
 import { orderEffortLevels } from '../../../../../../src/shared/agent-session/options/view/effort-level-order'
 
@@ -34,6 +34,7 @@ export function SessionOptionSegments({
   onSetOption: (value: SessionOptionValue) => void
 }): React.JSX.Element | null {
   const t = useMobileTranslation()
+  const say = mobileNativeChatSessionOptionSay(t)
   if (descriptor.kind.type !== 'select') {
     return null
   }

@@ -8,9 +8,9 @@ import { COMPOSER_LINE_HEIGHT } from '../components/composer-input/composer-inpu
 import { LIST_ROW_PADDING, ListRow } from '../components/list/ListGroup'
 import { MobileAgentIcon } from '../components/icons/MobileAgentIcon'
 import { useMobileTranslation } from '../i18n/use-mobile-translation'
-import { colors, radii, spacing } from '../theme/mobile-theme'
-import { themedStyleSheet } from '../theme/themed-styles'
-import { useMobileColorScheme } from '../theme/use-mobile-color-scheme'
+import { radii, spacing } from '../theme/mobile-theme'
+import { themedStyleSheet, useThemedStyles } from '../theme/themed-styles'
+import { useMobileColors } from '../theme/use-mobile-color-scheme'
 import type { RpcClient } from '../transport/rpc/rpc-client-contract'
 import type { MobileBotAvatarSource } from './host-bot-row-facts'
 import { botAgentLabel } from './mobile-bot-sheet-copy'
@@ -24,7 +24,8 @@ import {
 
 /** New bot's picture, with Another picture's shuffle on its corner. */
 export function NewBotPicture(props: { avatar: MobileBotAvatarSource; onShuffle: () => void }) {
-  useMobileColorScheme()
+  const colors = useMobileColors()
+  const styles = useThemedStyles(stylesSheet)
   const t = useMobileTranslation()
   return (
     <View>
@@ -115,7 +116,7 @@ export function NewBotAgentRow(props: {
   loading: boolean
   onPick: () => void
 }) {
-  useMobileColorScheme()
+  const colors = useMobileColors()
   const t = useMobileTranslation()
   const { agent } = props
   return (
@@ -208,7 +209,7 @@ export function NewBotAgentSheet(props: {
   )
 }
 
-const styles = themedStyleSheet(() => ({
+const stylesSheet = themedStyleSheet((colors) => ({
   shuffle: {
     position: 'absolute',
     right: -spacing.sm,
@@ -230,7 +231,7 @@ const unframed = {
   outlineWidth: 0
 } as const
 
-export const groupFieldStyles = themedStyleSheet(() => ({
+export const groupFieldStylesSheet = themedStyleSheet(() => ({
   line: { ...unframed, minHeight: ROW_HEIGHT, paddingHorizontal: LIST_ROW_PADDING },
   // The message text pads itself 6 across and 2 down; its first line sits where a one-line row's does.
   lines: {

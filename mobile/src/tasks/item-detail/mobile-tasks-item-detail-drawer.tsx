@@ -3,19 +3,23 @@ import { useMobileTranslation } from '../../i18n/use-mobile-translation'
 import { ActionSheetModal } from '../../components/sheets/ActionSheetModal'
 import { View, Text, Pressable } from 'react-native'
 import { TaskProviderLogo } from '../../components/icons/TaskProviderLogo'
-import { colors, pressedStyle } from '../../theme/mobile-theme'
+import { pressedStyle } from '../../theme/mobile-theme'
 import { RefreshCw } from 'lucide-react-native'
 import { useState } from 'react'
 import { BottomDrawer } from '../../components/bottom-drawer/BottomDrawer'
-import { styles } from '../mobile-tasks-legacy-styles'
+import { stylesSheet } from '../mobile-tasks-legacy-styles'
 import { taskKindLabel } from './mobile-tasks-item-comments'
 import { renderMobileTasksItemDetailContent } from './mobile-tasks-item-detail-content'
 import {
   mobileTasksItemMenuActions,
   renderMobileTasksItemActions
 } from './mobile-tasks-item-actions'
+import { useMobileColors } from '../../theme/use-mobile-color-scheme'
+import { useThemedStyles } from '../../theme/themed-styles'
 
 export function MobileTasksItemDetailDrawer({ model }: { model: ConnectionPresentationModel }) {
+  const colors = useMobileColors()
+  const styles = useThemedStyles(stylesSheet)
   const { actionItem, detailLoading, taskDetailHandoff, requestDetailRefresh, taskUiReady } = model
   const t = useMobileTranslation()
   // Keyed by item so a menu left open cannot reappear over the next item's sheet.

@@ -5,7 +5,8 @@ import { MobileNativeChatMessageTime } from './MobileNativeChatMessageTime'
 import { MobileNativeChatRewindButton } from '../message-actions/MobileNativeChatRewindButton'
 import { MobileNativeChatResponseActions } from '../message-actions/MobileNativeChatResponseActions'
 import { mobileNativeChatRowHoldsForkSlot } from '../../history/use-mobile-native-chat-fork'
-import { styles } from './mobile-native-chat-message-styles'
+import { stylesSheet } from './mobile-native-chat-message-styles'
+import { useThemedStyles } from '../../../../theme/themed-styles'
 
 /** A chat turn's time, then its actions together: copy, fork and scroll-to-top, and rewind on a user row the chat can rewind to. */
 export function MobileNativeChatMessageMeta({
@@ -19,6 +20,7 @@ export function MobileNativeChatMessageMeta({
   fontScale: number
   rewindable?: true
 }): React.JSX.Element {
+  const styles = useThemedStyles(stylesSheet)
   const copyText = nativeChatMessageCopyText(message)
   return (
     <View style={styles.meta}>

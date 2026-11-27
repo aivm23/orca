@@ -1,9 +1,9 @@
-import { StyleSheet } from 'react-native'
+import { StyleSheet, type StyleProp, type ViewStyle } from 'react-native'
 import { TEXT_INPUT_FONT_SIZE } from '../../platform/text-input/text-input-font-size'
-import { colors, radii, spacing, typography } from '../../theme/mobile-theme'
+import { radii, spacing, typography } from '../../theme/mobile-theme'
 import { themedStyleSheet } from '../../theme/themed-styles'
 
-export const mobileBrowserPaneStyles = themedStyleSheet(() => ({
+export const mobileBrowserPaneStylesSheet = themedStyleSheet((colors) => ({
   root: {
     flex: 1,
     minHeight: 0,
@@ -35,14 +35,6 @@ export const mobileBrowserPaneStyles = themedStyleSheet(() => ({
   browserImageFill: {
     width: '100%',
     height: '100%'
-  },
-  browserImageLayer: {
-    ...StyleSheet.absoluteFill,
-    alignItems: 'center',
-    justifyContent: 'center'
-  },
-  browserImageLayerHidden: {
-    opacity: 0
   },
   browserZoomOffset: {
     alignItems: 'center',
@@ -209,3 +201,23 @@ export const mobileBrowserPaneStyles = themedStyleSheet(() => ({
     color: colors.textMuted
   }
 }))
+
+const mobileBrowserFrameLayerStyles = StyleSheet.create({
+  browserImageLayer: {
+    ...StyleSheet.absoluteFill,
+    alignItems: 'center',
+    justifyContent: 'center'
+  },
+  browserImageLayerHidden: {
+    opacity: 0
+  }
+})
+
+// Why: seeds layer 0 as the visible one; the pacer owns opacity after mount, so a render must not.
+export const MOBILE_BROWSER_FRAME_LAYER_STYLES: [StyleProp<ViewStyle>, StyleProp<ViewStyle>] = [
+  mobileBrowserFrameLayerStyles.browserImageLayer,
+  [
+    mobileBrowserFrameLayerStyles.browserImageLayer,
+    mobileBrowserFrameLayerStyles.browserImageLayerHidden
+  ]
+]

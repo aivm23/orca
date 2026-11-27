@@ -1,12 +1,12 @@
 import type { ConnectionPresentationModel } from '../screen-state/use-mobile-tasks-connection-presentation'
-import { translate } from '../../i18n/mobile-i18n'
+import type { Translate } from '../../i18n/mobile-i18n'
 import { isBrokenCheck } from '../../../../src/shared/source-control/checks/pr-checks-fix-prompt'
 import { View, Text, Pressable } from 'react-native'
-import { colors, pressedStyle } from '../../theme/mobile-theme'
+import { pressedStyle } from '../../theme/mobile-theme'
 import { openExternalLink } from '../../platform/external-links/external-link'
 import { ExternalLink } from 'lucide-react-native'
 import { TextField } from '../../components/composer-input/TextField'
-import { styles, getGitLabPipelineStatusStyle } from '../mobile-tasks-legacy-styles'
+import { getGitLabPipelineStatusStyle } from '../mobile-tasks-legacy-styles'
 import {
   taskKindLabel,
   formatDurationSeconds,
@@ -28,21 +28,21 @@ import { MobileLoadErrorState, MobileStateView } from '../../components/feedback
 import type { ActionableTaskItem } from '../mobile-tasks-project-workspace-types'
 import type { DetailPayload } from '../mobile-tasks-provider-detail-types'
 
-function pipelineJobsSummary(count: number): string {
+function pipelineJobsSummary(t: Translate, count: number): string {
   return count === 1
-    ? translate('tasks.itemDetailContent.pipelineJobs_one', '{{count}} jobs', { count })
-    : translate('tasks.itemDetailContent.pipelineJobs_other', '{{count}} jobs', { count })
+    ? t('tasks.itemDetailContent.pipelineJobs_one', '{{count}} jobs', { count })
+    : t('tasks.itemDetailContent.pipelineJobs_other', '{{count}} jobs', { count })
 }
 
 type DetailRow = { label: string; value: string }
 
-function detailRows(item: ActionableTaskItem, payload: DetailPayload): DetailRow[] {
+function detailRows(t: Translate, item: ActionableTaskItem, payload: DetailPayload): DetailRow[] {
   const rows: DetailRow[] = [
-    { label: translate('tasks.itemDetailContent.type', 'Type'), value: taskKindLabel(item) },
-    { label: translate('tasks.itemDetailContent.status', 'Status'), value: item.status }
+    { label: t('tasks.itemDetailContent.type', 'Type'), value: taskKindLabel(item) },
+    { label: t('tasks.itemDetailContent.status', 'Status'), value: item.status }
   ]
-  const assignee = translate('tasks.itemDetailContent.assignee', 'Assignee')
-  const project = translate('tasks.itemDetailContent.project', 'Project')
+  const assignee = t('tasks.itemDetailContent.assignee', 'Assignee')
+  const project = t('tasks.itemDetailContent.project', 'Project')
   if (payload.provider === 'linear') {
     if (payload.assignee) {
       rows.push({ label: assignee, value: payload.assignee })
@@ -57,7 +57,7 @@ function detailRows(item: ActionableTaskItem, payload: DetailPayload): DetailRow
     }
     if (payload.priorityName) {
       rows.push({
-        label: translate('tasks.itemDetailContent.priority', 'Priority'),
+        label: t('tasks.itemDetailContent.priority', 'Priority'),
         value: payload.priorityName
       })
     }
@@ -70,7 +70,7 @@ function detailRows(item: ActionableTaskItem, payload: DetailPayload): DetailRow
     payload.assignees.length
   ) {
     rows.push({
-      label: translate('tasks.itemDetailContent.assignees', 'Assignees'),
+      label: t('tasks.itemDetailContent.assignees', 'Assignees'),
       value: payload.assignees.join(', ')
     })
   }
@@ -82,6 +82,7 @@ export function renderMobileTasksItemDetailContent(model: ConnectionPresentation
     actionItem,
     addHostedItemComment,
     addLinearComment,
+    colors,
     commentSendNotice,
     createLinearSubIssue,
     detailCommentGroups,
@@ -100,16 +101,15 @@ export function renderMobileTasksItemDetailContent(model: ConnectionPresentation
     setDetailRefreshSeq,
     setItemCommentDraft,
     setLinearCommentDraft,
-    setLinearSubIssueTitle
+    setLinearSubIssueTitle,
+    styles,
+    t
   } = model
   if (!actionItem) {
     return null
   }
   return detailLoading ? (
-    <MobileStateView
-      loading
-      title={translate('tasks.itemDetailContent.loading', 'Loading details…')}
-    />
+    <MobileStateView loading title={t('tasks.itemDetailContent.loading', 'Loading details…')} />
   ) : detailError ? (
     <MobileLoadErrorState
       error={detailError}
@@ -117,9 +117,9 @@ export function renderMobileTasksItemDetailContent(model: ConnectionPresentation
     />
   ) : detailPayload ? (
     <>
-      <SectionHeader title={translate('tasks.itemDetailContent.details', 'Details')} />
+      <SectionHeader title={t('tasks.itemDetailContent.details', 'Details')} />
       <ListGroup>
-        {detailRows(actionItem, detailPayload).map((row) => (
+        {detailRows(t, actionItem, detailPayload).map((row) => (
           <ListRow key={row.label} title={row.label} value={row.value} />
         ))}
       </ListGroup>
@@ -134,7 +134,7 @@ export function renderMobileTasksItemDetailContent(model: ConnectionPresentation
         </View>
       ) : null}
 
-      <SectionHeader title={translate('tasks.itemDetailContent.description', 'Description')} />
+      <SectionHeader title={t('tasks.itemDetailContent.description', 'Description')} />
       <View style={styles.itemSectionBody}>{renderMobileTasksItemBodyEditor(model)}</View>
 
       {renderMobileTasksItemFieldEditors(model)}
@@ -147,7 +147,7 @@ export function renderMobileTasksItemDetailContent(model: ConnectionPresentation
       actionItem.source.type === 'pr' ? (
         <View>
           <SectionHeader
-            title={translate('tasks.itemDetailContent.checks', 'Checks')}
+            title={t('tasks.itemDetailContent.checks', 'Checks')}
             trailing={
               <View style={styles.inlineActionRow}>
                 <Pressable
@@ -155,9 +155,7 @@ export function renderMobileTasksItemDetailContent(model: ConnectionPresentation
                   disabled={mutatingStatus}
                   onPress={() => void refreshGitHubChecks(actionItem)}
                 >
-                  <Text style={styles.inlineSaveText}>
-                    {translate('common.refresh', 'Refresh')}
-                  </Text>
+                  <Text style={styles.inlineSaveText}>{t('common.refresh', 'Refresh')}</Text>
                 </Pressable>
                 <Pressable
                   style={({ pressed }) => [styles.inlineSaveButtonCompact, pressed && pressedStyle]}
@@ -165,7 +163,7 @@ export function renderMobileTasksItemDetailContent(model: ConnectionPresentation
                   onPress={() => void rerunGitHubChecks(actionItem, true)}
                 >
                   <Text style={styles.inlineSaveText}>
-                    {translate('tasks.rerunUnsuccessful', 'Retry checks')}
+                    {t('tasks.rerunUnsuccessful', 'Retry checks')}
                   </Text>
                 </Pressable>
                 <Pressable
@@ -174,7 +172,7 @@ export function renderMobileTasksItemDetailContent(model: ConnectionPresentation
                   onPress={() => void rerunGitHubChecks(actionItem, false)}
                 >
                   <Text style={styles.inlineSaveText}>
-                    {translate('tasks.itemDetailContent.rerunAll', 'Rerun all')}
+                    {t('tasks.itemDetailContent.rerunAll', 'Rerun all')}
                   </Text>
                 </Pressable>
               </View>
@@ -183,7 +181,7 @@ export function renderMobileTasksItemDetailContent(model: ConnectionPresentation
           <View style={styles.itemSectionBody}>
             {detailPayload.checks.length === 0 ? (
               <Text style={styles.detailMuted}>
-                {translate('tasks.itemDetailContent.noChecks', 'No checks found.')}
+                {t('tasks.itemDetailContent.noChecks', 'No checks found.')}
               </Text>
             ) : (
               detailPayload.checks.map((check) => (
@@ -219,20 +217,17 @@ export function renderMobileTasksItemDetailContent(model: ConnectionPresentation
       actionItem.source.type === 'mr' ? (
         <View>
           <SectionHeader
-            title={translate('tasks.itemDetailContent.pipeline', 'Pipeline')}
+            title={t('tasks.itemDetailContent.pipeline', 'Pipeline')}
             trailing={
               detailPayload.pipelineJobs.length
-                ? pipelineJobsSummary(detailPayload.pipelineJobs.length)
-                : translate('tasks.itemDetailContent.none', 'None')
+                ? pipelineJobsSummary(t, detailPayload.pipelineJobs.length)
+                : t('tasks.itemDetailContent.none', 'None')
             }
           />
           <View style={styles.itemSectionBody}>
             {detailPayload.pipelineJobs.length === 0 ? (
               <Text style={styles.detailMuted}>
-                {translate(
-                  'tasks.itemDetailContent.noPipelineRuns',
-                  'No pipeline runs for this MR.'
-                )}
+                {t('tasks.itemDetailContent.noPipelineRuns', 'No pipeline runs for this MR.')}
               </Text>
             ) : (
               detailPayload.pipelineJobs.map((job) => {
@@ -255,7 +250,7 @@ export function renderMobileTasksItemDetailContent(model: ConnectionPresentation
                       <View
                         style={[
                           styles.pipelineStatusChip,
-                          getGitLabPipelineStatusStyle(job.status)
+                          getGitLabPipelineStatusStyle(styles, job.status)
                         ]}
                       >
                         <Text style={styles.pipelineStatusText}>{job.status}</Text>
@@ -277,15 +272,15 @@ export function renderMobileTasksItemDetailContent(model: ConnectionPresentation
       actionItem.provider === 'linear' ? (
         <View>
           <SectionHeader
-            title={translate('tasks.itemDetailContent.subIssues', 'Sub-issues')}
+            title={t('tasks.itemDetailContent.subIssues', 'Sub-issues')}
             trailing={String(
-              detailPayload.children.length || translate('tasks.itemDetailContent.none', 'None')
+              detailPayload.children.length || t('tasks.itemDetailContent.none', 'None')
             )}
           />
           <View style={styles.itemSectionBody}>
             {detailPayload.children.length === 0 ? (
               <Text style={styles.detailMuted}>
-                {translate('tasks.itemDetailContent.noSubIssues', 'No sub-issues.')}
+                {t('tasks.itemDetailContent.noSubIssues', 'No sub-issues.')}
               </Text>
             ) : (
               detailPayload.children.map((child) => (
@@ -301,7 +296,7 @@ export function renderMobileTasksItemDetailContent(model: ConnectionPresentation
                   <Text style={styles.detailLine}>
                     {child.identifier} · {child.title}
                   </Text>
-                  <Text style={styles.detailSectionMeta}>{translate('common.open', 'Open')}</Text>
+                  <Text style={styles.detailSectionMeta}>{t('common.open', 'Open')}</Text>
                 </Pressable>
               ))
             )}
@@ -309,7 +304,7 @@ export function renderMobileTasksItemDetailContent(model: ConnectionPresentation
               style={styles.stackedInput}
               value={linearSubIssueTitle}
               onChangeText={setLinearSubIssueTitle}
-              placeholder={translate('tasks.itemDetailContent.subIssueTitle', 'Sub-issue title')}
+              placeholder={t('tasks.itemDetailContent.subIssueTitle', 'Sub-issue title')}
             />
             <Pressable
               style={({ pressed }) => [styles.inlineSaveButton, pressed && pressedStyle]}
@@ -317,7 +312,7 @@ export function renderMobileTasksItemDetailContent(model: ConnectionPresentation
               onPress={() => void createLinearSubIssue(actionItem)}
             >
               <Text style={styles.inlineSaveText}>
-                {translate('tasks.itemDetailContent.addSubIssue', 'Add sub-issue')}
+                {t('tasks.itemDetailContent.addSubIssue', 'Add sub-issue')}
               </Text>
             </Pressable>
           </View>
@@ -325,13 +320,13 @@ export function renderMobileTasksItemDetailContent(model: ConnectionPresentation
       ) : null}
 
       <SectionHeader
-        title={translate('tasks.itemDetailContent.discussion', 'Discussion')}
-        trailing={discussionSummary(detailPayload.comments.length)}
+        title={t('tasks.itemDetailContent.discussion', 'Discussion')}
+        trailing={discussionSummary(t, detailPayload.comments.length)}
       />
       <View style={styles.itemSectionBody}>
         {detailPayload.comments.length === 0 ? (
           <Text style={styles.detailMuted}>
-            {translate('tasks.itemDetailContent.noComments', 'No comments.')}
+            {t('tasks.itemDetailContent.noComments', 'No comments.')}
           </Text>
         ) : (
           detailCommentGroups.map(renderDetailCommentGroup)

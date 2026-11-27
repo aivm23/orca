@@ -5,9 +5,9 @@ import { TailClippedText } from '../../components/list/TailClippedText'
 import { SwipeRowActions } from '../../components/list/SwipeRowActions'
 import { AgentStateDot } from '../../agents/presentation/AgentStateDot'
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
-import { colors, radii, spacing } from '../../theme/mobile-theme'
-import { themedStyleSheet } from '../../theme/themed-styles'
-import { useMobileColorScheme } from '../../theme/use-mobile-color-scheme'
+import { radii, spacing } from '../../theme/mobile-theme'
+import { themedStyleSheet, useThemedStyles } from '../../theme/themed-styles'
+import { useMobileColors } from '../../theme/use-mobile-color-scheme'
 import type { MobileSessionTabRow, MobileSessionTabSummary } from './mobile-session-tab-rows'
 import { isPathTitle } from './MobileSessionTabBarLayer'
 
@@ -34,7 +34,8 @@ export function TabsSheetRow({
   children: ReactNode
 }) {
   const t = useMobileTranslation()
-  useMobileColorScheme()
+  const colors = useMobileColors()
+  const tabsSheetRowStyles = useThemedStyles(tabsSheetRowStylesSheet)
   const closeLabel = t('session.tabsSheet.closeTab', 'Close {{title}}', { title })
   return (
     <SwipeRowActions
@@ -92,6 +93,7 @@ export function TabsSheetTile({
   mark: ReactNode
   badge: MobileSessionTabSummary['dotState']
 }) {
+  const tabsSheetRowStyles = useThemedStyles(tabsSheetRowStylesSheet)
   const dot = badge && badge !== 'idle' ? badge : undefined
   return (
     <View style={tabsSheetRowStyles.tile}>
@@ -117,6 +119,7 @@ export function TabsSheetRowText({
   time: string
   children: ReactNode
 }) {
+  const tabsSheetRowStyles = useThemedStyles(tabsSheetRowStylesSheet)
   const titleStyle = [tabsSheetRowStyles.title, unread && tabsSheetRowStyles.titleUnread]
   return (
     <View style={tabsSheetRowStyles.text}>
@@ -139,6 +142,7 @@ export function TabsSheetRowText({
 
 // The second line only when it adds to the title; paths and URLs keep their end in view.
 export function TabsSheetRowDetail({ row }: { row: MobileSessionTabRow }) {
+  const tabsSheetRowStyles = useThemedStyles(tabsSheetRowStylesSheet)
   if (!row.stateWord && !row.content) {
     return null
   }
@@ -162,7 +166,7 @@ export function TabsSheetRowDetail({ row }: { row: MobileSessionTabRow }) {
   )
 }
 
-export const tabsSheetRowStyles = themedStyleSheet(() => ({
+export const tabsSheetRowStylesSheet = themedStyleSheet((colors) => ({
   body: { paddingBottom: spacing.lg },
   // Opaque so a swipe's action stays hidden until the row slides off it.
   row: {

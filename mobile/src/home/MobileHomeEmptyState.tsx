@@ -6,9 +6,9 @@ import { NumberedStepsPanel } from '../components/list/NumberedStepsPanel'
 import { OrcaLogo } from '../components/icons/OrcaLogo'
 import type { Translate } from '../i18n/mobile-i18n'
 import { useMobileTranslation } from '../i18n/use-mobile-translation'
-import { colors, radii, spacing } from '../theme/mobile-theme'
-import { themedStyleSheet } from '../theme/themed-styles'
-import { useMobileColorScheme } from '../theme/use-mobile-color-scheme'
+import { radii, spacing } from '../theme/mobile-theme'
+import { themedStyleSheet, useThemedStyles } from '../theme/themed-styles'
+import { useMobileColors } from '../theme/use-mobile-color-scheme'
 import { MobileHomeAppMoveBanner } from './MobileHomeAppMoveBanner'
 
 function onboardingSteps(t: Translate) {
@@ -47,7 +47,7 @@ export function MobileHomeEmptyState(props: {
   onPairDesktop: () => void
 }) {
   const t = useMobileTranslation()
-  useMobileColorScheme()
+  const styles = useThemedStyles(stylesSheet)
   // Scrolls because a phone in landscape is shorter than the hero and the steps together.
   return (
     <ScrollView
@@ -84,7 +84,8 @@ export function MobileHomeEmptyState(props: {
 
 function PairDesktopButton(props: { onPress: () => void }) {
   const t = useMobileTranslation()
-  useMobileColorScheme()
+  const colors = useMobileColors()
+  const styles = useThemedStyles(stylesSheet)
   const [pressed, setPressed] = useState(false)
   return (
     <Pressable
@@ -114,7 +115,7 @@ function PairDesktopButton(props: { onPress: () => void }) {
   )
 }
 
-const styles = themedStyleSheet(() => ({
+const stylesSheet = themedStyleSheet((colors) => ({
   container: { flexGrow: 1, padding: spacing.lg },
   // The move banner stays at the top while the pairing guide centres in the space below it.
   guide: { flexGrow: 1, justifyContent: 'center' },

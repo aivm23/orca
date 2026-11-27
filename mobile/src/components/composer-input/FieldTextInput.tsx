@@ -6,10 +6,10 @@ import {
   type TextStyle,
   type TextInputInstance
 } from 'react-native'
-import { colors } from '../../theme/mobile-theme'
-import { useMobileColorScheme } from '../../theme/use-mobile-color-scheme'
-import { composerInputStyles as styles } from './composer-input-styles'
+import { useMobileColors } from '../../theme/use-mobile-color-scheme'
+import { composerInputStylesSheet } from './composer-input-styles'
 import { useInputFocus } from './use-input-focus'
+import { useThemedStyles } from '../../theme/themed-styles'
 
 type FieldTextInputProps = Omit<
   TextInputProps,
@@ -27,7 +27,8 @@ export function FieldTextInput({
   onBlur,
   ...inputProps
 }: FieldTextInputProps): React.JSX.Element {
-  useMobileColorScheme()
+  const styles = useThemedStyles(composerInputStylesSheet)
+  const colors = useMobileColors()
   const focus = useInputFocus({ onFocus, onBlur })
   return (
     <TextInput

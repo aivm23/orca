@@ -1,9 +1,7 @@
 import { Pressable, type StyleProp, type ViewStyle } from 'react-native'
 import type { ReactNode } from 'react'
-import { colors, radii } from '../../theme/mobile-theme'
-import { themedStyleSheet } from '../../theme/themed-styles'
-import { useMobileColorScheme } from '../../theme/use-mobile-color-scheme'
-
+import { radii } from '../../theme/mobile-theme'
+import { themedStyleSheet, useThemedStyles } from '../../theme/themed-styles'
 type Props = {
   children: ReactNode
   disabled?: boolean
@@ -19,7 +17,7 @@ export function MobileBrowserToolbarIconButton({
   onPress,
   style
 }: Props): React.JSX.Element {
-  useMobileColorScheme()
+  const styles = useThemedStyles(stylesSheet)
   return (
     <Pressable
       style={({ pressed }) => [
@@ -37,7 +35,7 @@ export function MobileBrowserToolbarIconButton({
   )
 }
 
-const styles = themedStyleSheet(() => ({
+const stylesSheet = themedStyleSheet((colors) => ({
   button: {
     width: 26,
     height: 26,

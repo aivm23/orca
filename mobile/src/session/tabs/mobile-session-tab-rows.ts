@@ -9,7 +9,7 @@ import { parseAskFromStatus } from '../../../../src/shared/native-chat/input/nat
 import { parseNativeChatApprovalEnvelope } from '../../../../src/shared/native-chat/input/approvals/native-chat-approval-envelope'
 import { isAskUserQuestionTool } from '../../../../src/shared/agent-status/lifecycle/agent-question-answered-intent'
 import { CODEX_ASYNC_QUESTION_TOOL } from '../../../../src/shared/native-chat/input/questions/codex-async-question-input'
-import { translate } from '../../i18n/mobile-i18n'
+import type { Translate } from '../../i18n/mobile-i18n'
 import {
   getMobileSessionTabTitle,
   getMobileTerminalTabHostAgentIdentity,
@@ -109,18 +109,18 @@ function tabContent(
   }
 }
 
-export function mobileSessionTabKindLabel(tab: MobileSessionTab): string {
+export function mobileSessionTabKindLabel(tab: MobileSessionTab, t: Translate): string {
   switch (tab.type) {
     case 'browser':
-      return translate('session.tabRows.browser', 'Browser')
+      return t('session.tabRows.browser', 'Browser')
     case 'markdown':
-      return translate('session.tabRows.markdown', 'Markdown note')
+      return t('session.tabRows.markdown', 'Markdown note')
     case 'file':
-      return translate('session.tabRows.file', 'File')
+      return t('session.tabRows.file', 'File')
     case 'agent-session':
-      return translate('session.tabRows.chat', 'Chat')
+      return t('session.tabRows.chat', 'Chat')
     case 'terminal':
-      return translate('session.tabRows.terminal', 'Terminal')
+      return t('session.tabRows.terminal', 'Terminal')
   }
 }
 
@@ -145,13 +145,14 @@ export function mobileSessionTabAgentId(
 export function buildMobileSessionTabSummary(
   tab: MobileSessionTab,
   terminals: HostTerminals,
-  now: number
+  now: number,
+  t: Translate
 ): MobileSessionTabSummary {
   const hostAgentIdentity = getMobileTerminalTabHostAgentIdentity(tab, terminals)
   const dotState = mobileSessionTabDotState(tab, now)
   return {
     tab,
-    title: getMobileSessionTabTitle(tab, hostAgentIdentity),
+    title: getMobileSessionTabTitle(tab, t, hostAgentIdentity),
     agentId: tabAgentId(tab, hostAgentIdentity),
     dotState,
     group: tabGroup(dotState),
@@ -173,7 +174,8 @@ const isQuestionTool = (toolName: string | undefined) =>
  */
 function needsYouLine(
   tab: MobileSessionTab,
-  dotState: AgentDotState | undefined
+  dotState: AgentDotState | undefined,
+  t: Translate
 ): { stateWord: string; content: string } | null {
   if (tab.type !== 'terminal' || !tab.agentStatus) {
     return null
@@ -181,13 +183,13 @@ function needsYouLine(
   const { interactivePrompt, toolName } = tab.agentStatus
   const question = parseAskFromStatus(interactivePrompt, toolName)?.questions[0]?.question
   if (question) {
-    return { stateWord: translate('session.tabRows.asks', 'Asks'), content: oneLine(question) }
+    return { stateWord: t('session.tabRows.asks', 'Asks'), content: oneLine(question) }
   }
   // Claude reports a permission request as waiting, with the approval in its prompt.
   const approval = parseNativeChatApprovalEnvelope(interactivePrompt)
   if (approval) {
     return {
-      stateWord: translate('session.tabRows.allowTool', 'Allow {{tool}}?', {
+      stateWord: t('session.tabRows.allowTool', 'Allow {{tool}}?', {
         tool: agentToolDisplayName(approval.tool)
       }),
       content: oneLine(approval.summary ?? agentToolPreviewInput(tab.agentStatus, false))
@@ -199,17 +201,20 @@ function needsYouLine(
     return null
   }
   return {
-    stateWord: translate('session.tabRows.allowTool', 'Allow {{tool}}?', { tool }),
+    stateWord: t('session.tabRows.allowTool', 'Allow {{tool}}?', { tool }),
     content: oneLine(agentToolPreviewInput(tab.agentStatus, false))
   }
 }
 
 // Why: the preview scans each agent's last message, so only the open sheet pays for it (STA-15103).
-export function buildMobileSessionTabRow(summary: MobileSessionTabSummary): MobileSessionTabRow {
+export function buildMobileSessionTabRow(
+  summary: MobileSessionTabSummary,
+  t: Translate
+): MobileSessionTabRow {
   const { tab, title, dotState } = summary
-  const ask = summary.group === 'needs-you' ? needsYouLine(tab, dotState) : null
+  const ask = summary.group === 'needs-you' ? needsYouLine(tab, dotState, t) : null
   const stateWord =
-    ask?.stateWord ?? (dotState && dotState !== 'idle' ? agentStateLabel(dotState) : '')
+    ask?.stateWord ?? (dotState && dotState !== 'idle' ? agentStateLabel(dotState, t) : '')
   const content = ask?.content ?? tabContent(tab, title, dotState)
   const timeAt =
     tab.type === 'terminal' && tab.agentStatus && !tab.agentStatus.restoredUnconfirmed

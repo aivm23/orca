@@ -13,8 +13,8 @@ import { SHEET_HEIGHT_DURATION_MS } from '../../components/motion/sheet-motion-v
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
 import { useNow } from '../../hooks/use-now'
 import { agentStateLabel, formatTimeAgo } from '../../worktree/agent-lineage/agent-row-display'
-import { colors, spacing } from '../../theme/mobile-theme'
-import { useMobileColorScheme } from '../../theme/use-mobile-color-scheme'
+import { spacing } from '../../theme/mobile-theme'
+import { useMobileColors } from '../../theme/use-mobile-color-scheme'
 import {
   buildMobileSessionTabRow,
   groupMobileSessionSplitTabs,
@@ -36,9 +36,10 @@ import {
   TabsSheetRowDetail,
   TabsSheetRowText,
   TabsSheetTile,
-  tabsSheetRowStyles as styles
+  tabsSheetRowStylesSheet
 } from './MobileSessionTabsSheetRow'
 import type { MobileSessionController } from '../use-mobile-session-controller'
+import { useThemedStyles } from '../../theme/themed-styles'
 
 const GROUP_ORDER: readonly MobileSessionTabGroup[] = ['needs-you', 'working', 'other']
 
@@ -100,7 +101,8 @@ function MobileSessionTabsSheetContent({
   onOpenNewTab: () => void
   onStopTabs: (stop: MobileSessionTabStop) => void
 }) {
-  useMobileColorScheme()
+  const styles = useThemedStyles(tabsSheetRowStylesSheet)
+  const colors = useMobileColors()
   const t = useMobileTranslation()
   const now = useNow(60_000)
   const {
@@ -111,7 +113,7 @@ function MobileSessionTabsSheetContent({
     createTabBusy,
     connState
   } = controller
-  const rows = useMemo(() => tabs.map((tab) => buildMobileSessionTabRow(tab)), [tabs])
+  const rows = useMemo(() => tabs.map((tab) => buildMobileSessionTabRow(tab, t)), [tabs, t])
   const entries = useMemo(() => groupMobileSessionSplitTabs(rows), [rows])
   // Rows hold their section and fold while the sheet is shown (closing included), so none moves under a finger.
   const [placement] = useState(() => placeMobileSessionTabEntries(entries, now, activeSessionTabId))
@@ -199,14 +201,14 @@ function MobileSessionTabsSheetContent({
   }
 
   const renderTab = (row: MobileSessionTabRow) => {
-    const time = row.timeAt !== null ? formatTimeAgo(row.timeAt, now) : ''
+    const time = row.timeAt !== null ? formatTimeAgo(row.timeAt, now, t) : ''
     return present(
       row.tab.id,
       row.tab.id,
       <TabsSheetRow
         title={row.title}
         accessibilityLabel={[
-          isForkedChatTab(row.tab) ? mobileForkAccessibleName(row.title) : row.title,
+          isForkedChatTab(row.tab) ? mobileForkAccessibleName(row.title, t) : row.title,
           row.stateWord,
           row.content,
           row.unread ? t('agents.list.unread', 'Unread') : null,
@@ -252,7 +254,7 @@ function MobileSessionTabsSheetContent({
           accessibilityLabel={[
             splitTitle,
             paneCount,
-            badgeState ? agentStateLabel(badgeState) : null,
+            badgeState ? agentStateLabel(badgeState, t) : null,
             entry.unread ? t('agents.list.unread', 'Unread') : null
           ]
             .filter(Boolean)

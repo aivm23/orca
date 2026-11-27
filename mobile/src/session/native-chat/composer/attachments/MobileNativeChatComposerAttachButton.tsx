@@ -1,14 +1,15 @@
 import { useState } from 'react'
 import { ActivityIndicator, Pressable } from 'react-native'
 import { Plus } from 'lucide-react-native'
-import { colors } from '../../../../theme/mobile-theme'
 import { useMobileTranslation } from '../../../../i18n/use-mobile-translation'
 import { ActionSheetModal } from '../../../../components/sheets/ActionSheetModal'
 import { mobileNativeChatAttachActions } from './mobile-native-chat-attach-actions'
 import {
   COMPOSER_CONTROL_HIT_SLOP,
-  composerInputStyles as inputStyles
+  composerInputStylesSheet
 } from '../../../../components/composer-input/composer-input-styles'
+import { useMobileColors } from '../../../../theme/use-mobile-color-scheme'
+import { useThemedStyles } from '../../../../theme/themed-styles'
 
 /** The composer's + button: the add-to-message sheet in a structured chat, else the photo library. */
 export function MobileNativeChatComposerAttachButton({
@@ -31,6 +32,8 @@ export function MobileNativeChatComposerAttachButton({
     skillCount: number
   }
 }): React.JSX.Element | null {
+  const inputStyles = useThemedStyles(composerInputStylesSheet)
+  const colors = useMobileColors()
   const t = useMobileTranslation()
   const [attachOpen, setAttachOpen] = useState(false)
   // A terminal-backed chat has only photos to add, so its + opens the library at once.
@@ -70,7 +73,8 @@ export function MobileNativeChatComposerAttachButton({
               onSkills: () => sheet.openSlashMenu('skill'),
               onCommands: () => sheet.openSlashMenu('command'),
               skillCount: sheet.skillCount
-            }
+            },
+            t
           })}
         />
       ) : null}

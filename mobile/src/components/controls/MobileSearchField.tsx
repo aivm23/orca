@@ -9,9 +9,9 @@ import {
 } from 'react-native'
 import { Search, X } from 'lucide-react-native'
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
-import { colors, radii, spacing } from '../../theme/mobile-theme'
-import { themedStyleSheet } from '../../theme/themed-styles'
-import { useMobileColorScheme } from '../../theme/use-mobile-color-scheme'
+import { radii, spacing } from '../../theme/mobile-theme'
+import { themedStyleSheet, useThemedStyles } from '../../theme/themed-styles'
+import { useMobileColors } from '../../theme/use-mobile-color-scheme'
 import { TextField } from '../composer-input/TextField'
 import { runAfterInteractions } from '../../platform/after-interactions'
 
@@ -56,7 +56,8 @@ export function MobileSearchField({
   style
 }: MobileSearchFieldProps) {
   const t = useMobileTranslation()
-  useMobileColorScheme()
+  const colors = useMobileColors()
+  const styles = useThemedStyles(stylesSheet)
   const inputRef = useRef<TextInputInstance>(null)
   const clearVisible = showClear ?? value.length > 0
 
@@ -135,7 +136,7 @@ export function MobileSearchField({
   )
 }
 
-const styles = themedStyleSheet(() => ({
+const stylesSheet = themedStyleSheet((colors) => ({
   clearButton: {
     // Pull the 36pt target into the field's end padding so the chip sits near the edge.
     marginRight: -spacing.sm,

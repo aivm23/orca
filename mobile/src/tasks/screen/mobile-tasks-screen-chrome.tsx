@@ -7,7 +7,6 @@ import { View } from 'react-native'
 import { ChevronLeft, RefreshCw } from 'lucide-react-native'
 import { StatusDot } from '../../components/feedback/StatusDot'
 import { MobileTasksHostSubtitle } from './mobile-tasks-host-subtitle'
-import { styles } from '../mobile-tasks-legacy-styles'
 import { renderMobileTasksProviderControls } from './mobile-tasks-provider-controls'
 import { selectMobileTasksProvider } from './mobile-tasks-provider-pickers'
 import type { Translate } from '../../i18n/mobile-i18n'
@@ -25,6 +24,7 @@ function refreshLabels(t: Translate) {
 
 // Bar, then the source switch, then one row of scope chips; search and New task sit at the bottom.
 export function renderMobileTasksChrome(model: ConnectionPresentationModel) {
+  const { styles } = model
   const { provider, providerOptions, setTaskCopyFeedbackRootRef, taskUiReady } = model
   return (
     <View ref={setTaskCopyFeedbackRootRef} style={styles.topChrome}>

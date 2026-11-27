@@ -1,12 +1,13 @@
+import { intlLocaleFor } from '../i18n/ui-intl-locale'
 import { Text, View } from 'react-native'
-import { useMobileTranslation } from '../i18n/use-mobile-translation'
-import { useMobileColorScheme } from '../theme/use-mobile-color-scheme'
+import { useMobileTranslation, useMobileUiLocale } from '../i18n/use-mobile-translation'
 import { mobileTuiAgentLabel } from '../agents/mobile-tui-agents'
 import { AutomationMetadata } from './AutomationControls'
 import type { AutomationDraft } from './automation-draft'
 import type { AutomationTargets } from './automation-target-inventory'
 import { formatAutomationSchedule } from './automation-schedule-label'
-import { automationStyles as styles } from './automation-styles'
+import { automationStylesSheet } from './automation-styles'
+import { useThemedStyles } from '../theme/themed-styles'
 
 export function AutomationDraftReview({
   draft,
@@ -17,8 +18,9 @@ export function AutomationDraftReview({
   setup: AutomationTargets['setups'][number] | undefined
   workspaces: AutomationTargets['workspaces']
 }) {
+  const styles = useThemedStyles(automationStylesSheet)
   const t = useMobileTranslation()
-  useMobileColorScheme()
+  const intlLocale = intlLocaleFor(useMobileUiLocale())
   return (
     <View style={styles.card}>
       <Text style={styles.title}>{draft.name}</Text>
@@ -53,7 +55,7 @@ export function AutomationDraftReview({
       />
       <AutomationMetadata
         label={t('automations.mobile.schedule', 'Schedule')}
-        value={`${formatAutomationSchedule(draft.rrule)} · ${draft.timezone}`}
+        value={`${formatAutomationSchedule(draft.rrule, t, intlLocale)} · ${draft.timezone}`}
       />
     </View>
   )

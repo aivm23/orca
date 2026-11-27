@@ -10,10 +10,10 @@ import {
   type TextInputProps,
   type ViewStyle
 } from 'react-native'
-import { colors } from '../../theme/mobile-theme'
-import { useMobileColorScheme } from '../../theme/use-mobile-color-scheme'
-import { composerInputStyles as styles } from './composer-input-styles'
+import { useMobileColors } from '../../theme/use-mobile-color-scheme'
+import { composerInputStylesSheet } from './composer-input-styles'
 import { useInputFocus } from './use-input-focus'
+import { useThemedStyles } from '../../theme/themed-styles'
 
 type TextFieldProps = Omit<TextInputProps, 'style' | 'placeholderTextColor' | 'selectionColor'> & {
   inputRef?: Ref<TextInputInstance>
@@ -40,7 +40,8 @@ export function TextField({
   onBlur,
   ...inputProps
 }: TextFieldProps): React.JSX.Element {
-  useMobileColorScheme()
+  const styles = useThemedStyles(composerInputStylesSheet)
+  const colors = useMobileColors()
   const focus = useInputFocus({ onFocus, onBlur })
   const ownInputRef = useRef<TextInputInstance>(null)
   const bindInputRef = useCallback(

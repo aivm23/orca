@@ -1,17 +1,15 @@
 import type { ReactNode } from 'react'
 import type { ConnectionPresentationModel } from '../screen-state/use-mobile-tasks-connection-presentation'
-import { translate as t } from '../../i18n/mobile-i18n'
 import { BottomDrawer } from '../../components/bottom-drawer/BottomDrawer'
 import { openExternalLink } from '../../platform/external-links/external-link'
 import { Text, View } from 'react-native'
 import type { PickerOption } from '../../components/sheets/PickerModal'
-import { styles } from '../mobile-tasks-legacy-styles'
 import {
-  LINEAR_GROUP_OPTIONS,
-  LINEAR_ORDER_OPTIONS,
-  LINEAR_VIEW_OPTIONS,
+  linearGroupOptions,
+  linearOrderOptions,
+  linearViewOptions,
   PROJECT_VIEW_DEFAULT_SORT,
-  SORT_OPTIONS
+  sortOptions
 } from '../task-list/mobile-tasks-options'
 import { cycleMobileTasksGitHubProjectSort } from '../project-board/mobile-tasks-github-project-pickers'
 import { SheetHeader } from '../../components/nav-bar/SheetHeader'
@@ -81,12 +79,13 @@ function openFromFilterSheet(model: ConnectionPresentationModel, open: () => voi
 }
 
 function renderGitHubItemsSections(model: ConnectionPresentationModel) {
+  const { t } = model
   const { githubIssueSourceLabel, githubIssueSourceRows, setShowGitHubIssueSourcePicker } = model
   return (
     <>
       {choiceSection(
         t('tasks.filterSheet.sortBy', 'Sort by'),
-        SORT_OPTIONS,
+        sortOptions(t),
         model.taskSort,
         model.setTaskSort
       )}
@@ -105,6 +104,7 @@ function renderGitHubItemsSections(model: ConnectionPresentationModel) {
 }
 
 function renderGitHubProjectSections(model: ConnectionPresentationModel) {
+  const { t } = model
   const {
     activeGitHubProjectView,
     githubProjectAvailableSummaryFields,
@@ -166,6 +166,7 @@ function renderGitHubProjectSections(model: ConnectionPresentationModel) {
 }
 
 function renderLinearSections(model: ConnectionPresentationModel) {
+  const { t } = model
   const {
     linearWorkspaceLabel,
     linearWorkspaces,
@@ -192,19 +193,19 @@ function renderLinearSections(model: ConnectionPresentationModel) {
       ) : null}
       {choiceSection(
         t('tasks.filterSheet.layout', 'Layout'),
-        LINEAR_VIEW_OPTIONS,
+        linearViewOptions(t),
         model.linearViewMode,
         model.setLinearViewMode
       )}
       {choiceSection(
         t('tasks.filterSheet.groupBy', 'Group by'),
-        LINEAR_GROUP_OPTIONS,
+        linearGroupOptions(t),
         model.linearGroupBy,
         model.setLinearGroupBy
       )}
       {choiceSection(
         t('tasks.filterSheet.orderBy', 'Order by'),
-        LINEAR_ORDER_OPTIONS,
+        linearOrderOptions(t),
         model.linearOrderBy,
         model.setLinearOrderBy
       )}
@@ -221,6 +222,7 @@ function renderLinearSections(model: ConnectionPresentationModel) {
 
 /** Sort, layout, grouping, fields and source in one sheet, so the chip row keeps only scopes. */
 export function renderMobileTasksFilterSheet(model: ConnectionPresentationModel) {
+  const { styles, t } = model
   const { appliedQuery, githubMode, provider, setShowFilterSheet, showFilterSheet, taskUiReady } =
     model
   return (
@@ -247,7 +249,7 @@ export function renderMobileTasksFilterSheet(model: ConnectionPresentationModel)
         <>
           {choiceSection(
             t('tasks.filterSheet.sortBy', 'Sort by'),
-            SORT_OPTIONS,
+            sortOptions(t),
             model.taskSort,
             model.setTaskSort
           )}

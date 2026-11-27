@@ -1,8 +1,8 @@
-import { colors, spacing, typography } from '../../../../theme/mobile-theme'
+import { spacing, typography } from '../../../../theme/mobile-theme'
 import { themedStyleSheet } from '../../../../theme/themed-styles'
 import { LIST_ROW_PADDING } from '../../../../components/list/ListGroup'
 
-export const sessionOptionPickerStyles = themedStyleSheet(() => ({
+export const sessionOptionPickerStylesSheet = themedStyleSheet((colors) => ({
   // The action row's only shrinkable item: a long label truncates before it pushes Send off.
   pillSlot: {
     flexShrink: 1,

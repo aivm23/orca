@@ -1,9 +1,9 @@
-import { colors, feedback, radii, spacing, typography } from '../../../theme/mobile-theme'
+import { feedback, radii, spacing, typography } from '../../../theme/mobile-theme'
 import { themedStyleSheet } from '../../../theme/themed-styles'
 import { LIST_ROW_PADDING } from '../../../components/list/ListGroup'
 
 // Drag-reorder rows keep their own layout: the reorder list fixes their height and adds the grip.
-export const styles = themedStyleSheet(() => ({
+export const stylesSheet = themedStyleSheet((colors) => ({
   reorderRowContent: {
     flex: 1,
     height: '100%',

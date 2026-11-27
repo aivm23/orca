@@ -3,11 +3,11 @@ import { Pressable, Text, View } from 'react-native'
 import { MessageSquare, Plus, Users } from 'lucide-react-native'
 import { useMobileTranslation } from '../i18n/use-mobile-translation'
 import { ActionSheetModal } from '../components/sheets/ActionSheetModal'
-import { sessionTabBarStyles as styles } from '../session/tabs/MobileSessionTabBar'
-import { tabBarLayerStyles } from '../session/tabs/MobileSessionTabBarLayer'
-import { colors } from '../theme/mobile-theme'
-import { useMobileColorScheme } from '../theme/use-mobile-color-scheme'
+import { sessionTabBarStyles } from '../session/tabs/MobileSessionTabBar'
+import { tabBarLayerStylesSheet } from '../session/tabs/MobileSessionTabBarLayer'
+import { useMobileColors } from '../theme/use-mobile-color-scheme'
 import type { BotGroup } from '../../../src/shared/bots/bot-group'
+import { useThemedStyles } from '../theme/themed-styles'
 
 /** A group's rooms as the session tab bar draws tabs: the room you're in, the count of rooms, and +
  *  for a new thread. The original room comes first, then each thread as the desktop opened them. */
@@ -24,7 +24,9 @@ export function MobileBotGroupRoomBar({
   onOpenRoom: (threadId: string | undefined) => void
   onNewThread: () => void
 }) {
-  useMobileColorScheme()
+  const styles = useThemedStyles(sessionTabBarStyles)
+  const colors = useMobileColors()
+  const tabBarLayerStyles = useThemedStyles(tabBarLayerStylesSheet)
   const t = useMobileTranslation()
   const [listing, setListing] = useState(false)
   const newThread = t('bots.groups.newThreadTab', 'New thread')

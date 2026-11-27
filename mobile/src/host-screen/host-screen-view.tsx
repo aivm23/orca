@@ -2,16 +2,16 @@ import { useCallback, useState } from 'react'
 import { Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { PageTitle, useCollapsingTitle } from '../components/nav-bar/PageTitle'
-import { useMobileColorScheme } from '../theme/use-mobile-color-scheme'
-import { hostScreenStyles as styles } from './host-screen-styles'
+import { hostScreenStylesSheet } from './host-screen-styles'
 import { HostBottomBar } from './host-bottom-bar'
 import { HostConnectionStatus, HostScreenHeader } from './host-screen-header'
 import { HostScreenOverlays } from './host-screen-overlays'
 import { HostWorkspaceList } from './workspace-list/host-workspace-list'
 import type { HostScreenController } from './use-host-screen-controller'
+import { useThemedStyles } from '../theme/themed-styles'
 
 export function HostScreenView({ controller }: { controller: HostScreenController }) {
-  useMobileColorScheme()
+  const styles = useThemedStyles(hostScreenStylesSheet)
   const [bottomBarHeight, setBottomBarHeight] = useState(0)
   const listRef = controller.activeWorktreeScroll.sectionListRef
   const scrollTo = useCallback(

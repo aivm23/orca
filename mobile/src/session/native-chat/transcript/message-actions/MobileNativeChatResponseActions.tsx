@@ -3,9 +3,9 @@ import { Pressable, View } from 'react-native'
 import { ArrowUp, GitFork } from 'lucide-react-native'
 import type { NativeChatMessage } from '../../../../../../src/shared/native-chat/native-chat-types'
 import { MobileSourceCopyButton } from '../../../../components/code-presentation/MobileSourceCopyButton'
-import { colors, radii } from '../../../../theme/mobile-theme'
-import { themedStyleSheet } from '../../../../theme/themed-styles'
-import { useMobileColorScheme } from '../../../../theme/use-mobile-color-scheme'
+import { radii } from '../../../../theme/mobile-theme'
+import { themedStyleSheet, useThemedStyles } from '../../../../theme/themed-styles'
+import { useMobileColors } from '../../../../theme/use-mobile-color-scheme'
 import { useMobileTranslation } from '../../../../i18n/use-mobile-translation'
 import {
   MobileNativeChatForkContext,
@@ -25,7 +25,8 @@ export function MobileNativeChatResponseActions({
   rowKey: string
   copyText: string
 }): React.JSX.Element | null {
-  useMobileColorScheme()
+  const colors = useMobileColors()
+  const styles = useThemedStyles(stylesSheet)
   const t = useMobileTranslation()
   const fork = useContext(MobileNativeChatForkContext)
   const scrollRowToTop = useContext(MobileNativeChatScrollRowToTopContext)
@@ -71,6 +72,8 @@ function ForkButton({
   offer: Exclude<MobileNativeChatForkOffer, 'hidden'>
   onFork: () => void
 }): React.JSX.Element {
+  const colors = useMobileColors()
+  const styles = useThemedStyles(stylesSheet)
   const t = useMobileTranslation()
   // Kept empty while the turn runs or the chat can't fork, so nothing beside it moves.
   if (offer === 'reserved') {
@@ -97,7 +100,7 @@ function ForkButton({
   )
 }
 
-const styles = themedStyleSheet(() => ({
+const stylesSheet = themedStyleSheet((colors) => ({
   actions: {
     flexDirection: 'row'
   },

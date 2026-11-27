@@ -1,14 +1,12 @@
 import type { ConnectionPresentationModel } from '../../screen-state/use-mobile-tasks-connection-presentation'
-import { translate } from '../../../i18n/mobile-i18n'
 import { View, Text, ScrollView, Pressable, FlatList } from 'react-native'
-import { colors, spacing, type MobileColorScheme, pressedStyle } from '../../../theme/mobile-theme'
+import { spacing, type MobileColorScheme, pressedStyle } from '../../../theme/mobile-theme'
 import { ChevronDown } from 'lucide-react-native'
 import { TaskProviderLogo } from '../../../components/icons/TaskProviderLogo'
 import {
   ignoreKeptRowPress,
   renderMobileTasksListState
 } from '../../task-list/mobile-tasks-list-state'
-import { styles } from '../../mobile-tasks-legacy-styles'
 import { createLinearTask, formatUpdatedAt } from '../../item-detail/mobile-tasks-item-mapping'
 import type { TaskItem } from '../../mobile-tasks-project-workspace-types'
 import { linearIssueSecondaryParts } from '../../item-detail/mobile-tasks-reviewer-linear'
@@ -18,6 +16,7 @@ export function renderMobileTasksLinearList(
   colorScheme: MobileColorScheme,
   bottomBarHeight: number
 ) {
+  const { styles, t, colors } = model
   const {
     effectiveLinearDisplayProperties,
     insets,
@@ -83,7 +82,7 @@ export function renderMobileTasksLinearList(
                     ]}
                     disabled={mutatingStatus}
                     accessibilityRole="button"
-                    accessibilityLabel={translate(
+                    accessibilityLabel={t(
                       'tasks.linearList.changeStatusFrom',
                       'Change status from {{status}}',
                       {
@@ -183,7 +182,7 @@ export function renderMobileTasksLinearList(
                   ]}
                   disabled={mutatingStatus}
                   accessibilityRole="button"
-                  accessibilityLabel={translate(
+                  accessibilityLabel={t(
                     'tasks.linearList.changeStatusFrom',
                     'Change status from {{status}}',
                     {

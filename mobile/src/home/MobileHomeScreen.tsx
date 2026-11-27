@@ -13,9 +13,8 @@ import { triggerMediumImpact } from '../platform/haptics/haptics'
 import { useAgentListRowActions } from '../agents/use-agent-list-row-actions'
 import { useOpenMobileTasks } from '../tasks/use-open-mobile-tasks'
 import { useOpenMobileAutomations } from '../automations/use-open-mobile-automations'
-import { colors, spacing } from '../theme/mobile-theme'
-import { themedStyleSheet } from '../theme/themed-styles'
-import { useMobileColorScheme } from '../theme/use-mobile-color-scheme'
+import { spacing } from '../theme/mobile-theme'
+import { themedStyleSheet, useThemedStyles } from '../theme/themed-styles'
 import {
   useDisconnectHostClient,
   useForceReconnect,
@@ -48,7 +47,7 @@ const FAB_CLEARANCE = 56 + spacing.lg
 
 export function MobileHomeScreen() {
   const t = useMobileTranslation()
-  useMobileColorScheme()
+  const styles = useThemedStyles(stylesSheet)
   const data = useMobileHomeData()
   useHomeSparePage(data.hostCatalogLoaded ? data.sortedHosts.map((host) => host.id) : [])
   const insets = useSafeAreaInsets()
@@ -168,8 +167,8 @@ export function MobileHomeScreen() {
   const { bots, allClients } = data
   // + shows only when a connected computer takes a new bot; the tab's lines say why not.
   const canCreateBot = useMemo(
-    () => homeNewBotComputers(bots).some((computer) => computer.refusal === undefined),
-    [bots]
+    () => homeNewBotComputers(bots, t).some((computer) => computer.refusal === undefined),
+    [bots, t]
   )
   const openNewBot = useCallback(() => setNewBotOpen(true), [])
   const clientOf = useCallback(
@@ -298,7 +297,7 @@ export function MobileHomeScreen() {
             actionTarget
               ? [
                   actionTargetConnected && actionTargetPath
-                    ? mobileConnectionPathLabel(actionTargetPath)
+                    ? mobileConnectionPathLabel(actionTargetPath, t)
                     : null,
                   hostEndpointLabel(actionTarget.endpoint)
                 ]
@@ -324,7 +323,8 @@ export function MobileHomeScreen() {
             onDiagnostics: (hostId) =>
               data.router.push({ pathname: '/connection-log', params: { hostId } }),
             onEdit: openMobileHostEdit,
-            onRemove: (host) => setConfirmRemove(host)
+            onRemove: (host) => setConfirmRemove(host),
+            t
           })}
           onClose={() => setActionTarget(null)}
         />
@@ -344,7 +344,7 @@ export function MobileHomeScreen() {
   )
 }
 
-const styles = themedStyleSheet(() => ({
+const stylesSheet = themedStyleSheet((colors) => ({
   container: { flex: 1, backgroundColor: colors.bgBase },
   fill: { flex: 1 },
   hidden: { display: 'none' }

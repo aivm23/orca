@@ -4,14 +4,15 @@ import { RefreshCw } from 'lucide-react-native'
 import { MobileRichMarkdownEditor } from '../../components/rich-markdown/MobileRichMarkdownEditor'
 import { resolveMarkdownFloatingActionsBottom } from './markdown-floating-actions-layout'
 import { markdownReaderStatusText } from './mobile-markdown-reader-status'
-import { colors, spacing, pressedStyle } from '../../theme/mobile-theme'
-import { useMobileColorScheme } from '../../theme/use-mobile-color-scheme'
-import { useMobileTranslation } from '../../i18n/use-mobile-translation'
-import { styles } from '../../session/mobile-session-styles'
+import { spacing, pressedStyle } from '../../theme/mobile-theme'
+import { useMobileColors } from '../../theme/use-mobile-color-scheme'
+import { useMobileTranslation, useMobileUiLocale } from '../../i18n/use-mobile-translation'
+import { stylesSheet } from '../../session/mobile-session-styles'
 import type { MarkdownDocState } from './session-document-state'
 import { MobileLoadErrorState, MobileStateView } from '../../components/feedback/MobileStateView'
 import { useDocumentEditDraft } from '../../drafts/use-document-edit-draft'
 import { DocumentEditDraftOfferBar } from '../../drafts/DocumentEditDraftOfferBar'
+import { useThemedStyles } from '../../theme/themed-styles'
 
 export function MarkdownReader({
   documentId,
@@ -38,8 +39,10 @@ export function MarkdownReader({
   loadImageSource?: (path: string) => Promise<string>
   keyboardLift: number
 }) {
-  useMobileColorScheme()
+  const colors = useMobileColors()
+  const styles = useThemedStyles(stylesSheet)
   const t = useMobileTranslation()
+  const locale = useMobileUiLocale()
   // Native Keyboard events under-report the WebView editor's covered area, so prefer the larger WebView-measured inset.
   const [webviewKeyboardInset, setWebviewKeyboardInset] = useState(0)
   const effectiveKeyboardLift = Math.max(keyboardLift, webviewKeyboardInset)
@@ -60,7 +63,7 @@ export function MarkdownReader({
     return <MobileLoadErrorState error={doc.message} onRetry={onRefresh} />
   }
 
-  const statusText = markdownReaderStatusText(doc)
+  const statusText = markdownReaderStatusText(doc, t, locale)
   const showRefresh = (doc.stale && !doc.isDirty) || !doc.editable
   const showSave = doc.isDirty || doc.saving
   // Why: editor focus lives in a WebView, so lift native Save/Discard controls instead of resizing it.

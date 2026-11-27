@@ -1,13 +1,11 @@
 import { useEffect, useRef } from 'react'
 import { Platform, StyleSheet, Text, View, type TextInputInstance } from 'react-native'
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
-import { colors } from '../../theme/mobile-theme'
-import { themedStyleSheet } from '../../theme/themed-styles'
-import { useMobileColorScheme } from '../../theme/use-mobile-color-scheme'
+import { themedStyleSheet, useThemedStyles } from '../../theme/themed-styles'
 import { TextField } from '../../components/composer-input/TextField'
 import {
   COMPOSER_TEXT_SIZE,
-  composerInputStyles
+  composerInputStylesSheet
 } from '../../components/composer-input/composer-input-styles'
 import { compactMobileBrowserFileAddress } from './browser-url'
 import { MobileBrowserLoadProgress } from './MobileBrowserLoadProgress'
@@ -42,7 +40,8 @@ export function MobileBrowserAddressField({
   focusWhenReady
 }: Props): React.JSX.Element {
   const t = useMobileTranslation()
-  useMobileColorScheme()
+  const styles = useThemedStyles(stylesSheet)
+  const composerInputStyles = useThemedStyles(composerInputStylesSheet)
   const inputRef = useRef<TextInputInstance>(null)
   const focusedOnceRef = useRef(false)
   useEffect(() => {
@@ -91,7 +90,7 @@ export function MobileBrowserAddressField({
   )
 }
 
-const styles = themedStyleSheet(() => ({
+const stylesSheet = themedStyleSheet((colors) => ({
   host: {
     flex: 1,
     minWidth: 0

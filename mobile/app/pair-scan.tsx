@@ -22,16 +22,16 @@ import {
 import type { ConnectionLogEntry } from '../src/diagnostics/connection/connection-log-types'
 import type { PairingOffer } from '../../src/shared/remote-runtime/pairing/mobile-relay-pairing-offer'
 import { useRefreshHostClient } from '../src/transport/connection/host-client-hooks'
-import { colors, spacing, pressedStyle } from '../src/theme/mobile-theme'
-import { useMobileColorScheme } from '../src/theme/use-mobile-color-scheme'
+import { spacing, pressedStyle } from '../src/theme/mobile-theme'
+import { useMobileColors } from '../src/theme/use-mobile-color-scheme'
 import { useMobileTranslation } from '../src/i18n/use-mobile-translation'
-import { TextInputModal } from '../src/components/sheets/TextInputModal'
+import { PairingPasteModal } from '../src/pairing/PairingPasteModal'
 import { ConnectionLog } from '../src/components/host-connection/ConnectionLog'
 import {
   loadMobileOnboardingSteps,
   mobileOnboardingDestination
 } from '../src/onboarding/mobile-onboarding-plan'
-import { pairScanStyles as styles } from '../src/pair-scan-styles'
+import { pairScanStylesSheet } from '../src/pair-scan-styles'
 import {
   PAIRING_SUCCESS_HOLD_MS,
   PairingProgress,
@@ -42,12 +42,14 @@ import {
 } from '../src/pairing/pairing-visuals'
 import { triggerSuccess } from '../src/platform/haptics/haptics'
 import { getPairingFailureMessage } from '../src/pairing/pairing-failure-message'
+import { useThemedStyles } from '../src/theme/themed-styles'
 
 // Bound initial pairing at ~25s (one connect timeout plus retry) so broken routes show an actionable error/log; live RPC retries indefinitely.
 const PAIRING_OVERALL_TIMEOUT_MS = 25_000
 
 export default function PairScanScreen() {
-  useMobileColorScheme()
+  const styles = useThemedStyles(pairScanStylesSheet)
+  const colors = useMobileColors()
   const t = useMobileTranslation()
   const router = useRouter()
   const refreshHostClient = useRefreshHostClient()
@@ -103,7 +105,7 @@ export default function PairScanScreen() {
       setDecoded(true)
       void waitForBeat(SCAN_DECODE_BEAT_MS).then(() => testAndSave(offer))
     },
-    [router, t]
+    [t]
   )
 
   const handlePasteSubmit = useCallback(
@@ -295,17 +297,8 @@ export default function PairScanScreen() {
             </Text>
           </Pressable>
         </View>
-        <TextInputModal
+        <PairingPasteModal
           visible={pasteVisible}
-          title={t('app.pairScan.pasteCodeTitle', 'Paste pairing code')}
-          message={t(
-            'app.pairScan.pasteCodeMessage',
-            'Copy the code shown under the QR on your computer.'
-          )}
-          placeholder={t(
-            'app.pairScan.pasteCodePlaceholder',
-            'orca://pair?code=... or paste the code'
-          )}
           onSubmit={handlePasteSubmit}
           onCancel={() => setPasteVisible(false)}
         />
@@ -409,17 +402,8 @@ export default function PairScanScreen() {
         </View>
       )}
 
-      <TextInputModal
+      <PairingPasteModal
         visible={pasteVisible}
-        title={t('app.pairScan.pasteCodeTitle', 'Paste pairing code')}
-        message={t(
-          'app.pairScan.pasteCodeMessage',
-          'Copy the code shown under the QR on your computer.'
-        )}
-        placeholder={t(
-          'app.pairScan.pasteCodePlaceholder',
-          'orca://pair?code=... or paste the code'
-        )}
         onSubmit={handlePasteSubmit}
         onCancel={() => setPasteVisible(false)}
       />

@@ -14,11 +14,11 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useLocalSearchParams, useRouter } from 'expo-router'
 import { Check, ChevronLeft } from 'lucide-react-native'
-import { colors, radii, spacing, typography, pressedStyle } from '../../../src/theme/mobile-theme'
+import { radii, spacing, typography, pressedStyle } from '../../../src/theme/mobile-theme'
 import { NavBar } from '../../../src/components/nav-bar/NavBar'
 import { NavBarButton } from '../../../src/components/nav-bar/NavBarButton'
-import { themedStyleSheet } from '../../../src/theme/themed-styles'
-import { useMobileColorScheme } from '../../../src/theme/use-mobile-color-scheme'
+import { themedStyleSheet, useThemedStyles } from '../../../src/theme/themed-styles'
+import { useMobileColors } from '../../../src/theme/use-mobile-color-scheme'
 import { loadHosts, updateHostNameAndEndpoint } from '../../../src/host-catalog/host-store'
 import { displayHostEndpoint } from '../../../src/transport/hosts/host-endpoint'
 import { resolveHostEndpointEdit } from '../../../src/transport/hosts/host-endpoint-edit'
@@ -39,12 +39,14 @@ import { useMobileTranslation } from '../../../src/i18n/use-mobile-translation'
 import {
   SettingsNote,
   SettingsSection,
-  settingsScreenStyles
+  settingsScreenStylesSheet
 } from '../../../src/settings/settings-screen-frame'
 import { HostOrcaVersionSection } from '../../../src/host-screen/identity/HostOrcaVersionSection'
 
 export default function EditHostScreen() {
-  useMobileColorScheme()
+  const colors = useMobileColors()
+  const styles = useThemedStyles(stylesSheet)
+  const settingsScreenStyles = useThemedStyles(settingsScreenStylesSheet)
   const t = useMobileTranslation()
   const router = useRouter()
   const insets = useSafeAreaInsets()
@@ -120,7 +122,7 @@ export default function EditHostScreen() {
   }, [load])
 
   const endpointEdit = useMemo(
-    () => (host ? resolveHostEndpointEdit(host.endpoint, address) : null),
+    () => (host ? resolveHostEndpointEdit(host.endpoint, address, t) : null),
     [address, host, t]
   )
 
@@ -346,7 +348,8 @@ type HostFieldRowProps = Omit<
 
 // An editable grouped-list row: the label where a ListRow's title sits, the text after it.
 function HostFieldRow({ label, ...inputProps }: HostFieldRowProps) {
-  useMobileColorScheme()
+  const colors = useMobileColors()
+  const styles = useThemedStyles(stylesSheet)
   return (
     <View style={styles.fieldRow}>
       <Text style={styles.fieldLabel} numberOfLines={1}>
@@ -363,7 +366,7 @@ function HostFieldRow({ label, ...inputProps }: HostFieldRowProps) {
   )
 }
 
-const styles = themedStyleSheet(() => ({
+const stylesSheet = themedStyleSheet((colors) => ({
   container: {
     flex: 1,
     backgroundColor: colors.bgBase

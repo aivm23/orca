@@ -2,10 +2,10 @@ import { useState } from 'react'
 import { Pressable, Text, View } from 'react-native'
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
 import { spacing } from '../../theme/mobile-theme'
-import { useMobileColorScheme } from '../../theme/use-mobile-color-scheme'
 import { FieldTextInput } from '../../components/composer-input/FieldTextInput'
 import type { BrowserDialogState } from '../screencast/mobile-browser-stream-events'
-import { mobileBrowserPaneStyles as styles } from './mobile-browser-pane-styles'
+import { mobileBrowserPaneStylesSheet } from './mobile-browser-pane-styles'
+import { useThemedStyles } from '../../theme/themed-styles'
 
 type DialogMethod = 'browser.dialogDismiss' | 'browser.dialogAccept'
 
@@ -19,8 +19,8 @@ export function MobileBrowserJavaScriptDialog({
   keyboardLift: number
   sendDialogCommand: (method: DialogMethod, promptText?: string) => Promise<void>
 }) {
+  const styles = useThemedStyles(mobileBrowserPaneStylesSheet)
   const t = useMobileTranslation()
-  useMobileColorScheme()
   // Null until typed: an untouched answer is left to the host, which knows the default even when it doesn't send one.
   const [typedText, setTypedText] = useState<string | null>(null)
   const isPrompt = dialog.dialogType === 'prompt'

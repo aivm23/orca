@@ -2,10 +2,10 @@ import { useEffect, useState, type RefObject } from 'react'
 import { Text, View } from 'react-native'
 import { ConfirmModal } from '../components/sheets/ConfirmModal'
 import { useMobileTranslation } from '../i18n/use-mobile-translation'
-import { useMobileColorScheme } from '../theme/use-mobile-color-scheme'
 import { AutomationButton } from './AutomationControls'
 import { automationDraftChanged, type AutomationDraft } from './automation-draft'
-import { automationStyles as styles } from './automation-styles'
+import { automationStylesSheet } from './automation-styles'
+import { useThemedStyles } from '../theme/themed-styles'
 
 type EditorPosition = { step: number; editing: boolean; busy: boolean }
 /** Runs `leave` at once, or once the user agrees to discard unsaved edits. */
@@ -72,8 +72,8 @@ export function AutomationEditorHeader({
   busy,
   onCancel
 }: EditorPosition & { onCancel: () => void }) {
+  const styles = useThemedStyles(automationStylesSheet)
   const t = useMobileTranslation()
-  useMobileColorScheme()
   return (
     <>
       <View style={styles.row}>
@@ -111,8 +111,8 @@ export function AutomationEditorNavigation({
   onBack,
   onNext
 }: EditorPosition & { disabled: boolean; onBack: () => void; onNext: () => void }) {
+  const styles = useThemedStyles(automationStylesSheet)
   const t = useMobileTranslation()
-  useMobileColorScheme()
   return (
     <View style={styles.row}>
       {step > 1 ? (

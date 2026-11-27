@@ -1,3 +1,4 @@
+import { translate } from '../i18n/mobile-i18n'
 import { AutomationDraftReview } from './AutomationDraftReview'
 import {
   AutomationEditorHeader,
@@ -6,7 +7,6 @@ import {
   type AutomationLeaveSlot
 } from './AutomationEditorNavigation'
 import { useMobileTranslation } from '../i18n/use-mobile-translation'
-import { useMobileColorScheme } from '../theme/use-mobile-color-scheme'
 import { useEffect, useRef, useState } from 'react'
 import { useAutomationTargetDrafts } from './use-automation-target-drafts'
 import { Text, View } from 'react-native'
@@ -31,7 +31,8 @@ import {
 } from './automation-draft'
 import { useAutomationEditorDraft } from './use-automation-editor-draft'
 import { automationErrorMessage } from './automation-error'
-import { automationStyles as styles } from './automation-styles'
+import { automationStylesSheet } from './automation-styles'
+import { useThemedStyles } from '../theme/themed-styles'
 
 export function AutomationEditor(props: {
   client: RpcClient
@@ -47,8 +48,8 @@ export function AutomationEditor(props: {
   leaveGuard?: AutomationLeaveSlot
   onSave: (draft: AutomationDraft, original: AutomationDraft, targets: AutomationTargets) => void
 }) {
+  const styles = useThemedStyles(automationStylesSheet)
   const t = useMobileTranslation()
-  useMobileColorScheme()
   const form = useAutomationEditorDraft(props.draftKey, props.current, props.initialDraft)
   const { draft, setDraft, original } = form
   const leave = useAutomationLeaveGuard(draft, original, props.leaveGuard, form.discard)
@@ -104,7 +105,7 @@ export function AutomationEditor(props: {
       })
       .catch((failure: unknown) => {
         if (active && generation === props.client.getGeneration?.()) {
-          setError(automationErrorMessage(failure))
+          setError(automationErrorMessage(failure, translate))
         }
       })
     return () => {
@@ -142,7 +143,7 @@ export function AutomationEditor(props: {
       .catch((failure: unknown) => {
         if (active && generation === props.client.getGeneration?.()) {
           setAgents([])
-          setAgentError(automationErrorMessage(failure))
+          setAgentError(automationErrorMessage(failure, translate))
         }
       })
       .finally(() => {

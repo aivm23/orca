@@ -1,15 +1,13 @@
 import type { ConnectionPresentationModel } from '../screen-state/use-mobile-tasks-connection-presentation'
-import { translate } from '../../i18n/mobile-i18n'
 import { BottomDrawer } from '../../components/bottom-drawer/BottomDrawer'
 import { View, Text, Pressable, ActivityIndicator } from 'react-native'
 import { TaskProviderLogo } from '../../components/icons/TaskProviderLogo'
-import { colors, pressedStyle } from '../../theme/mobile-theme'
+import { pressedStyle } from '../../theme/mobile-theme'
 import { ChevronDown, ExternalLink, Lock } from 'lucide-react-native'
 import { MessageBox } from '../../components/composer-input/MessageBox'
 import { TextField } from '../../components/composer-input/TextField'
 import { PickerModal } from '../../components/sheets/PickerModal'
 import { openExternalLink } from '../../platform/external-links/external-link'
-import { styles } from '../mobile-tasks-legacy-styles'
 import { getRepoBadgeColor } from '../repositories/mobile-tasks-repository-presentation'
 import type { RepoSummary, LinearTeam } from '../mobile-tasks-provider-detail-types'
 import {
@@ -20,6 +18,7 @@ import { TASK_SECONDARY_DRAWER_Z_INDEX } from '../task-list/mobile-tasks-options
 
 export function renderMobileTasksCreateDrawer(model: ConnectionPresentationModel) {
   const {
+    colors,
     createBody,
     createTask,
     createTitle,
@@ -37,6 +36,8 @@ export function renderMobileTasksCreateDrawer(model: ConnectionPresentationModel
     setShowCreateTargetPicker,
     setShowCreateTask,
     showCreateTask,
+    styles,
+    t,
     taskUiReady
   } = model
   return (
@@ -51,18 +52,18 @@ export function renderMobileTasksCreateDrawer(model: ConnectionPresentationModel
         <View style={styles.sheetTitleRow}>
           <TaskProviderLogo provider={provider} size={16} color={colors.textPrimary} />
           <Text style={styles.sheetTitle}>
-            {translate('tasks.tasksCreateDrawers.newIssueTitle', 'New {{providerLabel}} Issue', {
+            {t('tasks.tasksCreateDrawers.newIssueTitle', 'New {{providerLabel}} Issue', {
               providerLabel
             })}
           </Text>
         </View>
         <Text style={styles.sheetSubtitle}>
           {provider === 'github' || provider === 'gitlab'
-            ? translate(
+            ? t(
                 'tasks.tasksCreateDrawers.repositorySubtitle',
                 'Create an issue in the selected repository.'
               )
-            : translate(
+            : t(
                 'tasks.tasksCreateDrawers.linearTeamSubtitle',
                 'Create an issue in the selected Linear team.'
               )}
@@ -72,8 +73,8 @@ export function renderMobileTasksCreateDrawer(model: ConnectionPresentationModel
       <View style={styles.createForm}>
         <Text style={styles.fieldLabel}>
           {provider === 'github' || provider === 'gitlab'
-            ? translate('tasks.tasksCreateDrawers.repository', 'Repository')
-            : translate('tasks.tasksCreateDrawers.team', 'Team')}
+            ? t('tasks.tasksCreateDrawers.repository', 'Repository')
+            : t('tasks.tasksCreateDrawers.team', 'Team')}
         </Text>
         <Pressable
           style={({ pressed }) => [
@@ -114,14 +115,14 @@ export function renderMobileTasksCreateDrawer(model: ConnectionPresentationModel
         hasGitHubIssueSourceChoice(selectedCreateGitHubSources) ? (
           <View style={styles.issueSourceBox}>
             <Text style={styles.fieldLabel}>
-              {translate('tasks.tasksCreateDrawers.issueSource', 'Issue source')}
+              {t('tasks.tasksCreateDrawers.issueSource', 'Issue source')}
             </Text>
             <Text style={styles.issueSourceHint} numberOfLines={2}>
-              {translate('tasks.tasksCreateDrawers.fileIn', 'File in {{slug}}', {
+              {t('tasks.tasksCreateDrawers.fileIn', 'File in {{slug}}', {
                 slug:
                   selectedCreateIssuePreference === 'origin'
-                    ? issueSourceSlug(selectedCreateGitHubSources?.prs)
-                    : issueSourceSlug(selectedCreateGitHubSources?.upstreamCandidate)
+                    ? issueSourceSlug(t, selectedCreateGitHubSources?.prs)
+                    : issueSourceSlug(t, selectedCreateGitHubSources?.upstreamCandidate)
               })}
             </Text>
             <View style={styles.issueSourceSegment}>
@@ -129,8 +130,8 @@ export function renderMobileTasksCreateDrawer(model: ConnectionPresentationModel
                 const selected = selectedCreateIssuePreference === preference
                 const slug =
                   preference === 'upstream'
-                    ? issueSourceSlug(selectedCreateGitHubSources?.upstreamCandidate)
-                    : issueSourceSlug(selectedCreateGitHubSources?.prs)
+                    ? issueSourceSlug(t, selectedCreateGitHubSources?.upstreamCandidate)
+                    : issueSourceSlug(t, selectedCreateGitHubSources?.prs)
                 return (
                   <Pressable
                     key={preference}
@@ -151,8 +152,8 @@ export function renderMobileTasksCreateDrawer(model: ConnectionPresentationModel
                       ]}
                     >
                       {preference === 'upstream'
-                        ? translate('tasks.tasksCreateDrawers.upstream', 'Upstream')
-                        : translate('tasks.tasksCreateDrawers.origin', 'Origin')}
+                        ? t('tasks.tasksCreateDrawers.upstream', 'Upstream')
+                        : t('tasks.tasksCreateDrawers.origin', 'Origin')}
                     </Text>
                     <Text style={styles.issueSourceSlug} numberOfLines={1}>
                       {slug}
@@ -164,24 +165,22 @@ export function renderMobileTasksCreateDrawer(model: ConnectionPresentationModel
           </View>
         ) : null}
 
-        <Text style={styles.fieldLabel}>
-          {translate('tasks.tasksCreateDrawers.title', 'Title')}
-        </Text>
+        <Text style={styles.fieldLabel}>{t('tasks.tasksCreateDrawers.title', 'Title')}</Text>
         <TextField
           value={createTitle}
           onChangeText={setCreateTitle}
-          placeholder={translate('tasks.tasksCreateDrawers.titlePlaceholder', 'Task title')}
+          placeholder={t('tasks.tasksCreateDrawers.titlePlaceholder', 'Task title')}
           autoCapitalize="sentences"
           returnKeyType="next"
         />
 
         <Text style={styles.fieldLabel}>
-          {translate('tasks.tasksCreateDrawers.description', 'Description')}
+          {t('tasks.tasksCreateDrawers.description', 'Description')}
         </Text>
         <MessageBox
           value={createBody}
           onChangeText={setCreateBody}
-          placeholder={translate('tasks.tasksCreateDrawers.descriptionPlaceholder', 'Add context')}
+          placeholder={t('tasks.tasksCreateDrawers.descriptionPlaceholder', 'Add context')}
         />
 
         <Pressable
@@ -197,7 +196,7 @@ export function renderMobileTasksCreateDrawer(model: ConnectionPresentationModel
             <ActivityIndicator size="small" color={colors.bgBase} />
           ) : (
             <Text style={styles.createButtonText}>
-              {translate('tasks.tasksCreateDrawers.createIssue', 'Create Issue')}
+              {t('tasks.tasksCreateDrawers.createIssue', 'Create Issue')}
             </Text>
           )}
         </Pressable>
@@ -216,6 +215,7 @@ export function renderMobileTasksCreateTargetPicker(model: ConnectionPresentatio
     setShowCreateTargetPicker,
     showCreateTargetPicker,
     showCreateTask,
+    t,
     taskUiReady
   } = model
   return (
@@ -223,8 +223,8 @@ export function renderMobileTasksCreateTargetPicker(model: ConnectionPresentatio
       visible={taskUiReady && showCreateTask && showCreateTargetPicker}
       title={
         provider === 'linear'
-          ? translate('tasks.tasksCreateDrawers.linearTeam', 'Linear Team')
-          : translate('tasks.tasksCreateDrawers.repository', 'Repository')
+          ? t('tasks.tasksCreateDrawers.linearTeam', 'Linear Team')
+          : t('tasks.tasksCreateDrawers.repository', 'Repository')
       }
       options={createTargetOptions}
       selected={
@@ -246,6 +246,7 @@ export function renderMobileTasksCreateTargetPicker(model: ConnectionPresentatio
 
 export function renderMobileTasksLinearConnectDrawer(model: ConnectionPresentationModel) {
   const {
+    colors,
     connectLinearAccount,
     linearApiKeyDraft,
     linearConnectError,
@@ -255,6 +256,8 @@ export function renderMobileTasksLinearConnectDrawer(model: ConnectionPresentati
     setLinearConnectState,
     setShowLinearConnect,
     showLinearConnect,
+    styles,
+    t,
     taskUiReady
   } = model
   return (
@@ -270,14 +273,11 @@ export function renderMobileTasksLinearConnectDrawer(model: ConnectionPresentati
         <View style={styles.sheetTitleRow}>
           <TaskProviderLogo provider="linear" size={16} color={colors.textPrimary} />
           <Text style={styles.sheetTitle}>
-            {translate(
-              'tasks.tasksCreateDrawers.connectLinearWorkspace',
-              'Connect Linear workspace'
-            )}
+            {t('tasks.tasksCreateDrawers.connectLinearWorkspace', 'Connect Linear workspace')}
           </Text>
         </View>
         <Text style={styles.sheetSubtitle}>
-          {translate(
+          {t(
             'tasks.tasksCreateDrawers.linearConnectSubtitle',
             'Paste a Personal API key to browse issues from that workspace.'
           )}
@@ -285,7 +285,7 @@ export function renderMobileTasksLinearConnectDrawer(model: ConnectionPresentati
       </View>
       <View style={styles.createForm}>
         <Text style={styles.fieldLabel}>
-          {translate('tasks.tasksCreateDrawers.personalApiKey', 'Personal API key')}
+          {t('tasks.tasksCreateDrawers.personalApiKey', 'Personal API key')}
         </Text>
         <TextField
           value={linearApiKeyDraft}
@@ -312,13 +312,13 @@ export function renderMobileTasksLinearConnectDrawer(model: ConnectionPresentati
         >
           <ExternalLink size={13} color={colors.textSecondary} />
           <Text style={styles.inlineTextLinkText}>
-            {translate('tasks.tasksCreateDrawers.linearSettingsLink', 'Open Linear settings')}
+            {t('tasks.tasksCreateDrawers.linearSettingsLink', 'Open Linear settings')}
           </Text>
         </Pressable>
         <View style={styles.securityHintRow}>
           <Lock size={13} color={colors.textMuted} />
           <Text style={styles.securityHintText}>
-            {translate(
+            {t(
               'tasks.tasksCreateDrawers.keySecurityHint',
               'Your key is encrypted via the host OS keychain and stored locally.'
             )}
@@ -338,7 +338,7 @@ export function renderMobileTasksLinearConnectDrawer(model: ConnectionPresentati
             <ActivityIndicator size="small" color={colors.bgBase} />
           ) : (
             <Text style={styles.createButtonText}>
-              {translate('tasks.tasksCreateDrawers.connect', 'Connect')}
+              {t('tasks.tasksCreateDrawers.connect', 'Connect')}
             </Text>
           )}
         </Pressable>
@@ -351,6 +351,7 @@ export function renderMobileTasksWorkspaceCreateTargetPicker(model: ConnectionPr
   const {
     openWorkspaceCreate,
     repoPickerHandoff,
+    t,
     taskUiReady,
     workspaceRepoOptions,
     workspaceRepoPickerItem,
@@ -359,7 +360,7 @@ export function renderMobileTasksWorkspaceCreateTargetPicker(model: ConnectionPr
   return (
     <PickerModal
       visible={taskUiReady && workspaceRepoPickerItem != null}
-      title={translate('tasks.tasksCreateDrawers.createWorkspaceIn', 'Create Workspace In')}
+      title={t('tasks.tasksCreateDrawers.createWorkspaceIn', 'Create Workspace In')}
       options={workspaceRepoOptions}
       selected={workspaceRepos[0]?.id ?? ''}
       onSelect={(repoId) => {

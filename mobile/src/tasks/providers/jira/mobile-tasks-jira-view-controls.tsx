@@ -1,9 +1,9 @@
 import type { ConnectionPresentationModel } from '../../screen-state/use-mobile-tasks-connection-presentation'
-import { translate } from '../../../i18n/mobile-i18n'
 import { FilterChip } from '../../../components/nav-bar/FilterChip'
 
 // Multiple connected sites add a scope picker beside the issue filter.
 export function renderMobileTasksJiraViewControls(model: ConnectionPresentationModel) {
+  const { t } = model
   const {
     provider,
     jiraConnection,
@@ -33,7 +33,7 @@ export function renderMobileTasksJiraViewControls(model: ConnectionPresentationM
       <FilterChip
         label={
           queryOverridesPreset
-            ? translate('tasks.jiraViewControls.jqlSearch', 'JQL search')
+            ? t('tasks.jiraViewControls.jqlSearch', 'JQL search')
             : jiraFilterLabel
         }
         menu={!queryOverridesPreset}

@@ -2,16 +2,9 @@ import { useState, type ReactNode } from 'react'
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native'
 import { CircleAlert, SearchX, WifiOff, type LucideIcon } from 'lucide-react-native'
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
-import {
-  colors,
-  feedback,
-  radii,
-  spacing,
-  typography,
-  pressedStyle
-} from '../../theme/mobile-theme'
-import { themedStyleSheet } from '../../theme/themed-styles'
-import { useMobileColorScheme } from '../../theme/use-mobile-color-scheme'
+import { feedback, radii, spacing, typography, pressedStyle } from '../../theme/mobile-theme'
+import { themedStyleSheet, useThemedStyles } from '../../theme/themed-styles'
+import { useMobileColors } from '../../theme/use-mobile-color-scheme'
 import { describeLoadError } from './load-error-description'
 
 export type MobileStateAction = { label: string; onPress: () => void }
@@ -48,7 +41,8 @@ export function MobileStateView({
   bottomInset = 0,
   children
 }: MobileStateViewProps) {
-  useMobileColorScheme()
+  const colors = useMobileColors()
+  const styles = useThemedStyles(stylesSheet)
   return (
     <View style={[styles.state, { paddingBottom: spacing.xl + bottomInset }]}>
       {loading ? (
@@ -82,7 +76,7 @@ export function MobileStateButton({
   inRow = false,
   accessibilityLabel
 }: MobileStateAction & { disabled?: boolean; inRow?: boolean; accessibilityLabel?: string }) {
-  useMobileColorScheme()
+  const styles = useThemedStyles(stylesSheet)
   return (
     <Pressable
       style={({ pressed }) => [
@@ -104,6 +98,7 @@ export function MobileStateButton({
 }
 
 function MobileStateDetails({ details }: { details: string }) {
+  const styles = useThemedStyles(stylesSheet)
   const t = useMobileTranslation()
   const [open, setOpen] = useState(false)
   return (
@@ -220,7 +215,7 @@ export function MobileNoMatchState({
   )
 }
 
-const styles = themedStyleSheet(() => ({
+const stylesSheet = themedStyleSheet((colors) => ({
   children: {
     alignSelf: 'stretch',
     marginTop: spacing.md

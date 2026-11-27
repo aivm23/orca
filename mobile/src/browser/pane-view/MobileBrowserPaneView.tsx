@@ -6,14 +6,12 @@ import {
   Text,
   View,
   type PanResponderInstance,
-  type StyleProp,
-  type ViewStyle,
   type HostInstance
 } from 'react-native'
 import { ArrowUp, ChevronLeft, ChevronRight, RefreshCw, X } from 'lucide-react-native'
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
-import { colors, pressedStyle } from '../../theme/mobile-theme'
-import { useMobileColorScheme } from '../../theme/use-mobile-color-scheme'
+import { pressedStyle } from '../../theme/mobile-theme'
+import { useMobileColors } from '../../theme/use-mobile-color-scheme'
 import { MobileBrowserAddressField } from './MobileBrowserAddressField'
 import { useNewBrowserTabAddressFocus } from './new-browser-tab-address-focus'
 import { MobileBrowserJavaScriptDialog } from './MobileBrowserJavaScriptDialog'
@@ -28,7 +26,10 @@ import {
 import { MobileBrowserToolbarIconButton } from './MobileBrowserToolbarIconButton'
 import { MobileBrowserViewModeSwitch } from './MobileBrowserViewModeSwitch'
 import { buttonColor } from '../screencast/mobile-browser-frame-state'
-import { mobileBrowserPaneStyles as styles } from './mobile-browser-pane-styles'
+import {
+  MOBILE_BROWSER_FRAME_LAYER_STYLES as FRAME_LAYER_STYLES,
+  mobileBrowserPaneStylesSheet
+} from './mobile-browser-pane-styles'
 import type { BrowserFrameLayerBinding } from '../screencast/browser-frame-pacer'
 import type {
   BrowserFrameGeometry,
@@ -40,12 +41,7 @@ import type { MobileBrowserTab } from '../../session/tabs/mobile-session-tabs'
 import type { BrowserDialogState } from '../screencast/mobile-browser-stream-events'
 import { FieldTextInput } from '../../components/composer-input/FieldTextInput'
 import type { MobileCertificateProceedFailure } from '../certificate/mobile-browser-certificate-proceed'
-
-// Why: seeds layer 0 as the visible one; the pacer owns opacity after mount, so a render must not.
-const FRAME_LAYER_STYLES: [StyleProp<ViewStyle>, StyleProp<ViewStyle>] = [
-  styles.browserImageLayer,
-  [styles.browserImageLayer, styles.browserImageLayerHidden]
-]
+import { useThemedStyles } from '../../theme/themed-styles'
 
 type MobileBrowserPaneViewProps = {
   /** Just the page and typing, for a sign-in: no address bar, page buttons or modifier keys. */
@@ -102,8 +98,10 @@ type MobileBrowserPaneViewProps = {
 // Frame cap can leave viewport unpainted despite live stream; oversized frames are dropped, never fatal.
 // Area budget prevents starvation: C6.6 with budget disabled measured 299 dropped/6 applied and a persistent spinner.
 export function MobileBrowserPaneView(props: MobileBrowserPaneViewProps) {
+  const styles = useThemedStyles(mobileBrowserPaneStylesSheet)
   const t = useMobileTranslation()
-  useMobileColorScheme()
+  const colors = useMobileColors()
+  const tint = (enabled: boolean) => buttonColor(colors, enabled)
   const {
     bare = false,
     pageOverlay,
@@ -160,14 +158,14 @@ export function MobileBrowserPaneView(props: MobileBrowserPaneViewProps) {
             label={t('common.back', 'Back')}
             onPress={goBack}
           >
-            <ChevronLeft size={15} color={buttonColor(!controlsDisabled && tab.canGoBack)} />
+            <ChevronLeft size={15} color={tint(!controlsDisabled && tab.canGoBack)} />
           </MobileBrowserToolbarIconButton>
           <MobileBrowserToolbarIconButton
             disabled={controlsDisabled || !tab.canGoForward}
             label={t('browser.paneView.forward', 'Forward')}
             onPress={goForward}
           >
-            <ChevronRight size={15} color={buttonColor(!controlsDisabled && tab.canGoForward)} />
+            <ChevronRight size={15} color={tint(!controlsDisabled && tab.canGoForward)} />
           </MobileBrowserToolbarIconButton>
           <MobileBrowserToolbarIconButton
             disabled={controlsDisabled}
@@ -177,9 +175,9 @@ export function MobileBrowserPaneView(props: MobileBrowserPaneViewProps) {
             onPress={showStop ? stopPage : reloadPage}
           >
             {showStop ? (
-              <X size={15} color={buttonColor(!controlsDisabled)} />
+              <X size={15} color={tint(!controlsDisabled)} />
             ) : (
-              <RefreshCw size={15} color={buttonColor(!controlsDisabled)} />
+              <RefreshCw size={15} color={tint(!controlsDisabled)} />
             )}
           </MobileBrowserToolbarIconButton>
           <MobileBrowserAddressField
@@ -395,7 +393,7 @@ export function MobileBrowserPaneView(props: MobileBrowserPaneViewProps) {
             onPress={() => void sendKeyboardText()}
             accessibilityLabel={t('browser.paneView.sendText', 'Send text to browser')}
           >
-            <ArrowUp size={18} color={buttonColor(!controlsDisabled && !!keyboardValue)} />
+            <ArrowUp size={18} color={tint(!controlsDisabled && !!keyboardValue)} />
           </Pressable>
         </View>
       </View>

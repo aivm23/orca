@@ -17,13 +17,15 @@ import {
   XCircle,
   AlertTriangle
 } from 'lucide-react-native'
-import { colors, spacing } from '../theme/mobile-theme'
-import { useMobileColorScheme } from '../theme/use-mobile-color-scheme'
+import { spacing } from '../theme/mobile-theme'
+import { useMobileColors } from '../theme/use-mobile-color-scheme'
 import { troubleshootCommonIssues } from './troubleshoot-common-issues'
-import { troubleshootScreenStyles as styles } from './troubleshoot-screen-styles'
+import { troubleshootScreenStylesSheet } from './troubleshoot-screen-styles'
 import { useMobileTranslation } from '../i18n/use-mobile-translation'
-import { SettingsNavBar, settingsScreenStyles } from '../settings/settings-screen-frame'
+import { SettingsNavBar, settingsScreenStylesSheet } from '../settings/settings-screen-frame'
 import { LIST_LEADING_INSET, ListGroup, SectionHeader, ListRow } from '../components/list/ListGroup'
+import { useThemedStyles } from '../theme/themed-styles'
+
 export type DiagnosticStatus = 'idle' | 'running' | 'done'
 
 export type CheckResult = {
@@ -33,7 +35,7 @@ export type CheckResult = {
 }
 
 function StatusIcon({ status }: { status: CheckResult['status'] }) {
-  useMobileColorScheme()
+  const colors = useMobileColors()
   switch (status) {
     case 'pass':
       return <CheckCircle2 size={14} color={colors.statusGreen} />
@@ -64,7 +66,9 @@ export function TroubleshootView({
   /** Developer and shell rows the route fills in. */
   developerRow?: ReactNode
 }) {
-  useMobileColorScheme()
+  const styles = useThemedStyles(troubleshootScreenStylesSheet)
+  const colors = useMobileColors()
+  const settingsScreenStyles = useThemedStyles(settingsScreenStylesSheet)
   const t = useMobileTranslation()
   const insets = useSafeAreaInsets()
   const [expandedId, setExpandedId] = useState<string | null>(null)

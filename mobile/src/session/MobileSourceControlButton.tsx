@@ -8,8 +8,8 @@ import {
   NO_HOST_LIST_INPUT
 } from '../host-screen/catalog/host-list-queries'
 import { useMobileTranslation } from '../i18n/use-mobile-translation'
+import { useMobileColors } from '../theme/use-mobile-color-scheme'
 import { useHostQuery } from '../query/host-query'
-import { useMobileColorScheme } from '../theme/use-mobile-color-scheme'
 import { UNCACHED_LINKED_PR_STATE } from '../../../src/shared/worktree/catalog/runtime-worktree-contracts'
 
 // Its own component so catalog updates re-render only this button, not the whole session header.
@@ -24,8 +24,8 @@ export function MobileSourceControlButton({
   active: boolean
   onPress: () => void
 }) {
-  useMobileColorScheme()
   const t = useMobileTranslation()
+  const colors = useMobileColors()
   // Cache-only: the host list reads worktree.ps, and a session's first paint must not wait behind it.
   const { data } = useHostQuery(
     hostWorktreeCatalogQuery,
@@ -41,7 +41,7 @@ export function MobileSourceControlButton({
       active={active}
       accessibilityLabel={t('session.header.openSourceControl', 'Open source control')}
       icon={pr ? prStateIcon(pr.state) : GitBranch}
-      iconColor={knownState ? prStateColor(knownState) : undefined}
+      iconColor={knownState ? prStateColor(knownState, colors) : undefined}
       onPress={onPress}
     />
   )

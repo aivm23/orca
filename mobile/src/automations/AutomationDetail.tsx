@@ -1,6 +1,7 @@
+import type { Translate } from '../i18n/mobile-i18n'
+import { intlLocaleFor } from '../i18n/ui-intl-locale'
 import { automationOrphanIssueText } from './automation-orphan-issue-copy'
-import { useMobileTranslation } from '../i18n/use-mobile-translation'
-import { useMobileColorScheme } from '../theme/use-mobile-color-scheme'
+import { useMobileTranslation, useMobileUiLocale } from '../i18n/use-mobile-translation'
 import { useEffect, useRef, useState } from 'react'
 import { Text, View, type HostInstance } from 'react-native'
 import { Ellipsis, History, Pencil, Play, Trash2 } from 'lucide-react-native'
@@ -26,7 +27,8 @@ import { SettingsNote, SettingsSection } from '../settings/settings-screen-frame
 import { automationScheduleText } from './automation-schedule-label'
 import { mobileTuiAgentLabel } from '../agents/mobile-tui-agents'
 import type { MobileAutomationRow } from './automation-reply-schema'
-import { automationStyles as styles } from './automation-styles'
+import { automationStylesSheet } from './automation-styles'
+import { useThemedStyles } from '../theme/themed-styles'
 
 export function AutomationDetail(props: {
   row: MobileAutomationRow
@@ -36,8 +38,9 @@ export function AutomationDetail(props: {
   onBack: () => void
   onToggle: (enabled: boolean) => void
 }) {
+  const styles = useThemedStyles(automationStylesSheet)
   const t = useMobileTranslation()
-  useMobileColorScheme()
+  const intlLocale = intlLocaleFor(useMobileUiLocale())
   const { automation, item } = props.row
   // Back returns to the list, as the bar's back button does.
   useBackClaim(() => {
@@ -153,7 +156,7 @@ export function AutomationDetail(props: {
       <SettingsSection title={t('automations.mobile.schedule', 'Schedule')}>
         <ListRow
           title={t('automations.mobile.repeats', 'Repeats')}
-          value={automationScheduleText(automation)}
+          value={automationScheduleText(automation, t, intlLocale)}
         />
         <ListRow
           title={t('automations.mobile.agent', 'Agent')}
@@ -193,12 +196,14 @@ type DetailMenuActions = {
 export function automationDetailBar(
   row: MobileAutomationRow,
   onBack: () => void,
+  t: Translate,
+  locale: string,
   actions: DetailMenuActions
 ): AutomationHeaderBar {
   return {
     page: {
       title: row.automation.name,
-      subtitle: automationNextRunShortLabel(row.automation),
+      subtitle: automationNextRunShortLabel(row.automation, t, locale),
       onBack
     },
     trailing: <AutomationDetailMenu {...actions} name={row.automation.name} />
@@ -271,8 +276,8 @@ function AutomationDetailMenu(props: DetailMenuActions & { name: string }) {
 
 /** Run now, the detail's one action, in the bar at the foot of the screen. */
 export function AutomationRunNowBar(props: { disabled: boolean; onRun: () => Promise<boolean> }) {
+  const styles = useThemedStyles(automationStylesSheet)
   const t = useMobileTranslation()
-  useMobileColorScheme()
   const control = useMobilePendingControl<'run'>()
   return (
     <View style={styles.bottomBar}>

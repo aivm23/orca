@@ -18,10 +18,9 @@ import {
   isBrowserNetworkLoadFailure
 } from '../../../../src/shared/browser/navigation/browser-load-failure'
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
-import { colors, spacing, typography } from '../../theme/mobile-theme'
-import { themedStyleSheet } from '../../theme/themed-styles'
-import { useMobileColorScheme } from '../../theme/use-mobile-color-scheme'
-import { mobileBrowserPaneStyles } from './mobile-browser-pane-styles'
+import { spacing, typography } from '../../theme/mobile-theme'
+import { themedStyleSheet, useThemedStyles } from '../../theme/themed-styles'
+import { mobileBrowserPaneStylesSheet } from './mobile-browser-pane-styles'
 
 type CertificateProceedState =
   | { challengeId: string; state: 'submitting' }
@@ -46,7 +45,8 @@ export function MobileBrowserLoadFailure({
   onProceedCertificate: (challengeId: string) => Promise<MobileCertificateProceedFailure | null>
 }) {
   const t = useMobileTranslation()
-  useMobileColorScheme()
+  const styles = useThemedStyles(stylesSheet)
+  const mobileBrowserPaneStyles = useThemedStyles(mobileBrowserPaneStylesSheet)
   const [proceed, setProceed] = useState<CertificateProceedState | null>(null)
   const matchingCertificateFailure = matchBrowserCertificateFailure({
     loadError,
@@ -215,7 +215,7 @@ function certificateProceedFailureText(
   )
 }
 
-const styles = themedStyleSheet(() => ({
+const stylesSheet = themedStyleSheet((colors) => ({
   page: {
     ...StyleSheet.absoluteFill,
     alignItems: 'center',

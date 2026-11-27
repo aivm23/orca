@@ -15,9 +15,9 @@ import { SETTLE_SPRING } from '../../components/motion/sheet-motion-values'
 import { NavBarBadge } from '../../components/nav-bar/NavBarButton'
 import { useKeyboardPersistingTaps } from '../../platform/keyboard/keyboard-persisting-taps'
 import { useNow } from '../../hooks/use-now'
-import { colors, feedback, spacing } from '../../theme/mobile-theme'
-import { themedStyleSheet } from '../../theme/themed-styles'
-import { useMobileColorScheme } from '../../theme/use-mobile-color-scheme'
+import { feedback, spacing } from '../../theme/mobile-theme'
+import { themedStyleSheet, useThemedStyles } from '../../theme/themed-styles'
+import { useMobileColors } from '../../theme/use-mobile-color-scheme'
 import {
   buildMobileSessionTabSummary,
   countMobileSessionDesktopTabs,
@@ -28,7 +28,7 @@ import {
 import {
   MobileSessionTabBarLayer,
   mobileSessionTabBarLabels,
-  tabBarLayerStyles
+  tabBarLayerStylesSheet
 } from './MobileSessionTabBarLayer'
 import { MobileSessionTabsSheet } from './MobileSessionTabsSheet'
 import { useMobileSessionTabStopConfirm } from './MobileSessionTabStopConfirm'
@@ -58,7 +58,9 @@ export function MobileSessionTabBar({
   /** The route bot's main chat, whose recorded name "Home" reads in the phone's language. */
   homeChatId?: string | null
 }) {
-  useMobileColorScheme()
+  const colors = useMobileColors()
+  const styles = useThemedStyles(stylesSheet)
+  const tabBarLayerStyles = useThemedStyles(tabBarLayerStylesSheet)
   const t = useMobileTranslation()
   const {
     activeSessionTabId,
@@ -77,7 +79,7 @@ export function MobileSessionTabBar({
   const rows = useMemo(
     () =>
       visibleTabs.map((tab) => {
-        const built = buildMobileSessionTabSummary(tab, terminals, now)
+        const built = buildMobileSessionTabSummary(tab, terminals, now, t)
         const summary =
           homeChatId !== null &&
           tab.type === 'agent-session' &&
@@ -350,7 +352,7 @@ export function MobileSessionTabBar({
   )
 }
 
-const styles = themedStyleSheet(() => ({
+const stylesSheet = themedStyleSheet((colors) => ({
   bar: {
     height: 44,
     flexDirection: 'row',
@@ -430,4 +432,4 @@ const styles = themedStyleSheet(() => ({
 }))
 
 // The group room's thread bar draws its cells with these too.
-export { styles as sessionTabBarStyles }
+export { stylesSheet as sessionTabBarStyles }

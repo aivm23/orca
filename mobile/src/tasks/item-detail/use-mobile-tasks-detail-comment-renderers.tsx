@@ -16,11 +16,13 @@ import {
   isResolvedDetailCommentGroup,
   renderCommentReactions
 } from './mobile-tasks-item-comments'
-import { styles } from '../mobile-tasks-legacy-styles'
+import { stylesSheet } from '../mobile-tasks-legacy-styles'
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
 import { pressedStyle } from '../../theme/mobile-theme'
+import { useThemedStyles } from '../../theme/themed-styles'
 
 export function useMobileTasksDetailCommentRenderers(model: TaskCreateActionsModel) {
+  const styles = useThemedStyles(stylesSheet)
   const t = useMobileTranslation()
   const {
     actionItem,
@@ -71,7 +73,7 @@ export function useMobileTasksDetailCommentRenderers(model: TaskCreateActionsMod
         {commentDate(comment.createdAt) ? ` · ${commentDate(comment.createdAt)}` : ''}
       </Text>
       <MobileMarkdown content={comment.body} />
-      {renderCommentReactions(comment)}
+      {renderCommentReactions(styles, comment)}
       {SHOW_MOBILE_COMMENT_THREAD_TOOLS &&
       actionItem?.provider === 'github' &&
       detailPayload?.provider === 'github' ? (

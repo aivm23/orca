@@ -2,8 +2,7 @@ import { useCallback, useRef, useState } from 'react'
 import { Text } from 'react-native'
 import type { VoiceSettingsOperations } from './voice-settings-operations'
 import { MobileStateView } from '../components/feedback/MobileStateView'
-import { voiceSettingsStyles as styles } from './voice-settings-styles'
-import { useMobileColorScheme } from '../theme/use-mobile-color-scheme'
+import { voiceSettingsStylesSheet } from './voice-settings-styles'
 import type { Translate } from '../i18n/mobile-i18n'
 import { useMobileTranslation } from '../i18n/use-mobile-translation'
 import { BottomDrawer } from '../components/bottom-drawer/BottomDrawer'
@@ -23,6 +22,7 @@ import {
 } from '../../../src/shared/speech/dictation/dictation-shortcut-mode'
 import { SettingsNote, SettingsScreen, SettingsSection } from './settings-screen-frame'
 import { VoiceTranscribeOnSection, voiceTranscribeOnShown } from './voice-transcribe-on-section'
+import { useThemedStyles } from '../theme/themed-styles'
 
 const POLL_INTERVAL_MS = 1500
 
@@ -78,7 +78,7 @@ export default function VoiceSettingsScreen({
   focused: boolean
   onBack: () => void
 }): React.JSX.Element {
-  useMobileColorScheme()
+  const styles = useThemedStyles(voiceSettingsStylesSheet)
   const t = useMobileTranslation()
   const [setup, setSetup] = useState<MobileSpeechSetup | null>(null)
   const [loading, setLoading] = useState(true)

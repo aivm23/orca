@@ -2,16 +2,17 @@ import type { ReactNode } from 'react'
 import { View, Text, Pressable } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Copy, Check, Send } from 'lucide-react-native'
-import { colors, pressedStyle, spacing } from '../theme/mobile-theme'
-import { useMobileColorScheme } from '../theme/use-mobile-color-scheme'
+import { pressedStyle, spacing } from '../theme/mobile-theme'
+import { useMobileColors } from '../theme/use-mobile-color-scheme'
 import { ConnectionLog } from '../components/host-connection/ConnectionLog'
-import { connectionDiagnosticsScreenStyles as styles } from './connection-diagnostics-screen-styles'
+import { connectionDiagnosticsScreenStylesSheet } from './connection-diagnostics-screen-styles'
 import type { ConnectionLogEntry } from './connection/connection-log-types'
 import type { ConnectionState } from '../transport/connection/connection-state'
 import type { ConnectionDiagnosis } from './connection-diagnostics-analysis'
 import type { DiagnosticsSubmissionState } from './connection-diagnostics-screen-data'
 import { useMobileTranslation } from '../i18n/use-mobile-translation'
-import { SettingsNavBar, settingsScreenStyles } from '../settings/settings-screen-frame'
+import { SettingsNavBar, settingsScreenStylesSheet } from '../settings/settings-screen-frame'
+import { useThemedStyles } from '../theme/themed-styles'
 
 export function ConnectionDiagnosticsView({
   hostPicker,
@@ -40,7 +41,9 @@ export function ConnectionDiagnosticsView({
   entries: readonly ConnectionLogEntry[]
   onBack: () => void
 }) {
-  useMobileColorScheme()
+  const styles = useThemedStyles(connectionDiagnosticsScreenStylesSheet)
+  const colors = useMobileColors()
+  const settingsScreenStyles = useThemedStyles(settingsScreenStylesSheet)
   const t = useMobileTranslation()
   const insets = useSafeAreaInsets()
   const stateLabels: Record<ConnectionState, string> = {

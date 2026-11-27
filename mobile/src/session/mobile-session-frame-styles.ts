@@ -1,9 +1,9 @@
 import { StyleSheet } from 'react-native'
 
-import { colors, spacing, typography } from '../theme/mobile-theme'
+import { spacing, typography } from '../theme/mobile-theme'
 import { themedStyleSheet } from '../theme/themed-styles'
 
-export const mobileSessionFrameStyles = themedStyleSheet(() => ({
+export const mobileSessionFrameStylesSheet = themedStyleSheet((colors) => ({
   container: {
     flex: 1,
     backgroundColor: colors.bgBase

@@ -7,17 +7,17 @@ import {
   type ViewStyle,
   type TextInputInstance
 } from 'react-native'
-import { colors } from '../../theme/mobile-theme'
-import { useMobileColorScheme } from '../../theme/use-mobile-color-scheme'
+import { useMobileColors } from '../../theme/use-mobile-color-scheme'
 import { useTextInputContentHeight } from '../../platform/text-input/text-input-content-height'
 import { ComposerSendButton } from './ComposerSendButton'
 import {
-  composerInputStyles as styles,
+  composerInputStylesSheet,
   FORM_MESSAGE_MIN_HEIGHT,
   MESSAGE_MAX_HEIGHT,
   MESSAGE_MIN_HEIGHT
 } from './composer-input-styles'
 import { useInputFocus } from './use-input-focus'
+import { useThemedStyles } from '../../theme/themed-styles'
 
 type MessageBoxProps = Omit<
   TextInputProps,
@@ -61,7 +61,8 @@ export function MessageBox({
   onBlur,
   ...inputProps
 }: MessageBoxProps): React.JSX.Element {
-  useMobileColorScheme()
+  const styles = useThemedStyles(composerInputStylesSheet)
+  const colors = useMobileColors()
   const ownRef = useRef<TextInputInstance>(null)
   const ref = inputRef ?? ownRef
   const contentHeight = useTextInputContentHeight(ref, value)

@@ -2,7 +2,6 @@ import type { ConnectionPresentationModel } from '../screen-state/use-mobile-tas
 import { Plus } from 'lucide-react-native'
 import { getTaskPresetQuery } from '../../../../src/shared/work-items/task-preset-query'
 import { scopeGitHubTaskSearch } from '../../../../src/shared/work-items/task-github-search'
-import { translate } from '../../i18n/mobile-i18n'
 import { BottomSearchBar } from '../../components/nav-bar/BottomSearchBar'
 
 /** GitLab todos and unconnected sources have nothing to search. */
@@ -20,6 +19,7 @@ export function renderMobileTasksSearchControl(
   model: ConnectionPresentationModel,
   onCoveredHeightChange: (height: number) => void
 ) {
+  const { t } = model
   const {
     appliedGithubProjectSearch,
     applyGitHubProjectSearch,
@@ -48,13 +48,13 @@ export function renderMobileTasksSearchControl(
       onChangeText={isGithubProjectSearch ? setGithubProjectSearch : setQuery}
       placeholder={
         isGithubProjectSearch
-          ? translate('tasks.searchControl.projectPlaceholder', 'Search project view...')
+          ? t('tasks.searchControl.projectPlaceholder', 'Search project view...')
           : provider === 'jira'
-            ? translate(
+            ? t(
                 'auto.components.TaskPage.99c2755218',
                 'Search issues or enter JQL, e.g. project = ABC'
               )
-            : translate('tasks.searchControl.providerPlaceholder', 'Search {{provider}} tasks...', {
+            : t('tasks.searchControl.providerPlaceholder', 'Search {{provider}} tasks...', {
                 provider: providerLabel
               })
       }
@@ -105,8 +105,8 @@ export function renderMobileTasksSearchControl(
               icon: Plus,
               accessibilityLabel:
                 provider === 'github'
-                  ? translate('tasks.screenChrome.newGitHubIssue', 'New GitHub issue')
-                  : translate('tasks.screenChrome.newLinearIssue', 'New Linear issue'),
+                  ? t('tasks.screenChrome.newGitHubIssue', 'New GitHub issue')
+                  : t('tasks.screenChrome.newLinearIssue', 'New Linear issue'),
               disabled: !taskUiReady,
               onPress: () => setShowCreateTask(true)
             }

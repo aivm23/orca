@@ -2,14 +2,13 @@ import { useState } from 'react'
 import { View, Text, Pressable } from 'react-native'
 import { ChevronDown, ChevronRight } from 'lucide-react-native'
 import {
-  colors,
   concentricRadius,
   radii,
   spacing,
   typography,
   pressedStyle
 } from '../../theme/mobile-theme'
-import { useMobileColorScheme } from '../../theme/use-mobile-color-scheme'
+import { useMobileColors } from '../../theme/use-mobile-color-scheme'
 import { MobileAgentIcon } from '../../components/icons/MobileAgentIcon'
 import { MessageBox } from '../../components/composer-input/MessageBox'
 import { TextField } from '../../components/composer-input/TextField'
@@ -25,9 +24,9 @@ import {
   isQuickCommandDraftPromptTooLong,
   isQuickCommandDraftValid
 } from './quick-command-draft'
-import { themedStyleSheet } from '../../theme/themed-styles'
-import { useMobileTranslation } from '../../i18n/use-mobile-translation'
-import { getUiIntlLocale } from '../../i18n/ui-intl-locale'
+import { themedStyleSheet, useThemedStyles } from '../../theme/themed-styles'
+import { useMobileTranslation, useMobileUiLocale } from '../../i18n/use-mobile-translation'
+import { intlLocaleFor } from '../../i18n/ui-intl-locale'
 import { MobileSwitch } from '../../components/controls/MobileSwitch'
 
 type Props = {
@@ -53,7 +52,7 @@ function ActionToggle({
   value: QuickCommandDraft['action']
   onChange: (action: QuickCommandDraft['action']) => void
 }) {
-  useMobileColorScheme()
+  const styles = useThemedStyles(stylesSheet)
   const t = useMobileTranslation()
   return (
     <View style={styles.toggleGroup}>
@@ -96,8 +95,10 @@ export function QuickCommandEditorForm({
   onCancel,
   onSave
 }: Props) {
-  useMobileColorScheme()
+  const colors = useMobileColors()
+  const styles = useThemedStyles(stylesSheet)
   const t = useMobileTranslation()
+  const intlLocale = intlLocaleFor(useMobileUiLocale())
   const hasRepoScope = repoId !== null
   const [advancedOpen, setAdvancedOpen] = useState(draft.scope.type === 'repo')
   const isAgent = draft.action === 'agent-prompt'
@@ -191,16 +192,16 @@ export function QuickCommandEditorForm({
                     'session.quickCommandEditorForm.promptSizeKilobytes',
                     '{{used}} KB / {{max}} KB',
                     {
-                      used: Math.ceil(promptSize.used / 1024).toLocaleString(getUiIntlLocale()),
-                      max: Math.ceil(promptSize.max / 1024).toLocaleString(getUiIntlLocale())
+                      used: Math.ceil(promptSize.used / 1024).toLocaleString(intlLocale),
+                      max: Math.ceil(promptSize.max / 1024).toLocaleString(intlLocale)
                     }
                   )
                 : t(
                     'session.quickCommandEditorForm.promptSizeCharacters',
                     '{{used}} / {{max}} characters',
                     {
-                      used: promptSize.used.toLocaleString(getUiIntlLocale()),
-                      max: promptSize.max.toLocaleString(getUiIntlLocale())
+                      used: promptSize.used.toLocaleString(intlLocale),
+                      max: promptSize.max.toLocaleString(intlLocale)
                     }
                   )}
             </Text>
@@ -334,7 +335,7 @@ export function QuickCommandEditorForm({
   )
 }
 
-const styles = themedStyleSheet(() => ({
+const stylesSheet = themedStyleSheet((colors) => ({
   form: { gap: spacing.md, paddingTop: spacing.xs, paddingBottom: spacing.sm },
   field: { gap: spacing.sm },
   label: { fontSize: 12, fontWeight: '600', color: colors.textSecondary },

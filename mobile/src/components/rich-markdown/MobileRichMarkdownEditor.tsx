@@ -12,8 +12,7 @@ import {
 } from 'react'
 import { View, type HostInstance } from 'react-native'
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
-import { colors } from '../../theme/mobile-theme'
-import { themedStyleSheet } from '../../theme/themed-styles'
+import { themedStyleSheet, useThemedStyles } from '../../theme/themed-styles'
 import { useMobileColorScheme } from '../../theme/use-mobile-color-scheme'
 import { openExternalLink } from '../../platform/external-links/external-link'
 import { MobileRichMarkdownToolbar } from './MobileRichMarkdownToolbar'
@@ -60,6 +59,7 @@ function MobileRichMarkdownEditorWebInner(
   }: MobileRichMarkdownEditorComponentProps,
   ref: ForwardedRef<MobileRichMarkdownEditorHandle>
 ) {
+  const styles = useThemedStyles(stylesSheet)
   const t = useMobileTranslation()
   const colorScheme = useMobileColorScheme()
   const hostRef = useRef<HostInstance>(null)
@@ -229,7 +229,7 @@ function MobileRichMarkdownEditorWebInner(
 
 export const MobileRichMarkdownEditor = memo(forwardRef(MobileRichMarkdownEditorWebInner))
 
-const styles = themedStyleSheet(() => ({
+const stylesSheet = themedStyleSheet((colors) => ({
   container: { flex: 1, minHeight: 0, backgroundColor: colors.bgBase },
   host: { flex: 1, minHeight: 0, backgroundColor: colors.bgBase }
 }))

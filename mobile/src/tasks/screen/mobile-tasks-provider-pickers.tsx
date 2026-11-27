@@ -14,13 +14,11 @@ import {
   getTaskRepoDetail
 } from '../repositories/mobile-tasks-repository-presentation'
 import { issueSourceSlug } from '../item-detail/mobile-tasks-reviewer-linear'
-import { GITHUB_KIND_OPTIONS } from '../task-list/mobile-tasks-options'
+import { githubKindOptions } from '../task-list/mobile-tasks-options'
 import { getTaskPresetQuery } from '../../../../src/shared/work-items/task-preset-query'
 import { scopeGitHubTaskSearch } from '../../../../src/shared/work-items/task-github-search'
 import { LIST_LEADING_INSET, ListGroup, ListRow } from '../../components/list/ListGroup'
-import { styles } from '../mobile-tasks-legacy-styles'
 import { normalizeJiraFilter } from '../providers/jira/mobile-jira-issue-filters'
-import { translate as t } from '../../i18n/mobile-i18n'
 import { pressedStyle } from '../../theme/mobile-theme'
 
 // Restores the provider's last view and query so switching sources round-trips.
@@ -81,6 +79,7 @@ export function selectMobileTasksProvider(model: ConnectionPresentationModel, ne
 }
 
 export function renderMobileTasksRepoPicker(model: ConnectionPresentationModel) {
+  const { styles, t } = model
   const {
     hostedRepos,
     persistRepoSelection,
@@ -135,6 +134,7 @@ export function renderMobileTasksRepoPicker(model: ConnectionPresentationModel) 
 }
 
 export function renderMobileTasksGitHubIssueSourcePicker(model: ConnectionPresentationModel) {
+  const { styles, t } = model
   const {
     githubIssueSourceRows,
     setGitHubIssueSourcePreference,
@@ -183,6 +183,7 @@ export function renderMobileTasksGitHubIssueSourcePicker(model: ConnectionPresen
                     <Text style={styles.issueSourceHint} numberOfLines={2}>
                       {t('tasks.providerPickers.queryingSource', 'Querying {{source}}', {
                         source: issueSourceSlug(
+                          t,
                           selectedPreference === 'origin' ? sources.prs : sources.upstreamCandidate
                         )
                       })}
@@ -193,8 +194,8 @@ export function renderMobileTasksGitHubIssueSourcePicker(model: ConnectionPresen
                       const selected = selectedPreference === preference
                       const slug =
                         preference === 'upstream'
-                          ? issueSourceSlug(sources.upstreamCandidate)
-                          : issueSourceSlug(sources.prs)
+                          ? issueSourceSlug(t, sources.upstreamCandidate)
+                          : issueSourceSlug(t, sources.prs)
                       return (
                         <Pressable
                           key={preference}
@@ -234,6 +235,7 @@ export function renderMobileTasksGitHubIssueSourcePicker(model: ConnectionPresen
 }
 
 export function renderMobileTasksGitHubViewPicker(model: ConnectionPresentationModel) {
+  const { t } = model
   const {
     githubKind,
     githubMode,
@@ -252,7 +254,7 @@ export function renderMobileTasksGitHubViewPicker(model: ConnectionPresentationM
     <PickerModal
       visible={taskUiReady && showGitHubKindPicker}
       title={t('tasks.providerPickers.githubView', 'GitHub View')}
-      options={GITHUB_KIND_OPTIONS}
+      options={githubKindOptions(t)}
       selected={githubMode === 'project' ? 'project' : githubKind}
       onSelect={(kind) => {
         if (kind === 'project') {
@@ -280,6 +282,7 @@ export function renderMobileTasksGitHubViewPicker(model: ConnectionPresentationM
 }
 
 export function renderMobileTasksGitHubPresetPicker(model: ConnectionPresentationModel) {
+  const { t } = model
   const {
     githubKind,
     githubPreset,
@@ -324,6 +327,7 @@ export function renderMobileTasksGitHubPresetPicker(model: ConnectionPresentatio
 }
 
 export function renderMobileTasksPagePicker(model: ConnectionPresentationModel) {
+  const { styles, t } = model
   const {
     githubCurrentPage,
     githubPagePickerPages,

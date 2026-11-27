@@ -17,9 +17,9 @@ import { useBackClaim } from '../navigation/use-back-claim'
 import { useClipboardWriter } from '../platform/clipboard/clipboard'
 import { triggerError } from '../platform/haptics/haptics'
 import { SettingsNote, SettingsSection } from '../settings/settings-screen-frame'
-import { colors, spacing } from '../theme/mobile-theme'
-import { themedStyleSheet } from '../theme/themed-styles'
-import { useMobileColorScheme } from '../theme/use-mobile-color-scheme'
+import { spacing } from '../theme/mobile-theme'
+import { themedStyleSheet, useThemedStyles } from '../theme/themed-styles'
+import { useMobileColors } from '../theme/use-mobile-color-scheme'
 import type { RpcClient } from '../transport/rpc/rpc-client-contract'
 import { BOT_NAME_MAX_LENGTH } from '../../../src/shared/bot-types'
 import { botInitial } from '../../../src/shared/bots/bot-avatar-fallback'
@@ -27,9 +27,7 @@ import {
   BOT_IMPORT_APP_LABELS,
   BOT_IMPORT_EXPORT_PROMPT,
   BOT_IMPORT_REPLY_MAX,
-  botNameFromExportFolder,
-  type BotImportCandidate,
-  type BotImportSource
+  botNameFromExportFolder
 } from '../../../src/shared/bots/bot-import'
 import type { BotCreateParams } from '../../../src/shared/rpc-contract/bots-params'
 import { getRuntimePathBasename } from '../../../src/shared/file-access/cross-platform-path'
@@ -39,17 +37,12 @@ import { MobileBotAvatar } from './MobileBotAvatar'
 import { MobileBotImportHero } from './MobileBotImportHero'
 import { MobileBotExportFolderPage, type ExportFolder } from './MobileBotExportFolderPage'
 import { MobileBotImportExportSteps } from './MobileBotImportExportSteps'
-import { groupFieldStyles } from './MobileNewBotPickers'
+import { groupFieldStylesSheet } from './MobileNewBotPickers'
+import { botImportPickDetail, pickKey } from './bot-import-picks'
 
 export type BotImportFrom = NonNullable<BotCreateParams['importFrom']>
 
-type ImportPick = { source: BotImportSource; bot: BotImportCandidate }
-
 const TILE = 28
-
-function pickKey(pick: ImportPick): string {
-  return `${pick.source.app}:${pick.bot.agent}`
-}
 
 export function MobileBotImportSheet(props: {
   visible: boolean
@@ -75,7 +68,9 @@ export function MobileBotImportSheet(props: {
   onAfterClose?: () => void
   onCreate: (name: string, importFrom: BotImportFrom) => void
 }) {
-  useMobileColorScheme()
+  const colors = useMobileColors()
+  const styles = useThemedStyles(stylesSheet)
+  const groupFieldStyles = useThemedStyles(groupFieldStylesSheet)
   const t = useMobileTranslation()
   const clipboard = useClipboardWriter()
   const pager = useOptionPager<'folder'>()
@@ -183,24 +178,6 @@ export function MobileBotImportSheet(props: {
     )
   }
 
-  const rowDetail = (entry: ImportPick) => {
-    if (entry.bot.importedAs) {
-      return t('bots.import.importedAs', 'imported before as {{bot}}', {
-        bot: entry.bot.importedAs.name
-      })
-    }
-    const kind =
-      entry.source.app === 'hermes'
-        ? entry.bot.agent === 'default'
-          ? t('bots.import.defaultProfile', 'default profile')
-          : t('bots.import.profile', 'profile')
-        : t('bots.import.agent', 'agent')
-    return t('bots.import.rowDetail', '{{app}} {{kind}}', {
-      app: BOT_IMPORT_APP_LABELS[entry.source.app],
-      kind
-    })
-  }
-
   const pickList = (
     <>
       <SectionHeader
@@ -229,7 +206,7 @@ export function MobileBotImportSheet(props: {
                 />
               }
               title={entry.bot.name}
-              subtitle={rowDetail(entry)}
+              subtitle={botImportPickDetail(entry, t)}
               selected={pick !== null && key === pickKey(pick)}
               onPress={() => {
                 setPickedKey(key)
@@ -411,7 +388,7 @@ export function MobileBotImportSheet(props: {
   )
 }
 
-const styles = themedStyleSheet(() => ({
+const stylesSheet = themedStyleSheet((colors) => ({
   page: { flex: 1 },
   tile: {
     width: TILE,

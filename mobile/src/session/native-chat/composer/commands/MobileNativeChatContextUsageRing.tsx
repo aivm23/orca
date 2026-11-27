@@ -23,14 +23,14 @@ import {
 import { useDetailCardScope } from '../../../../components/detail-cards/use-detail-card-scope'
 import {
   COMPOSER_CONTROL_HIT_SLOP,
-  composerInputStyles as inputStyles
+  composerInputStylesSheet
 } from '../../../../components/composer-input/composer-input-styles'
 import { useKeyboardPersistingTaps } from '../../../../platform/keyboard/keyboard-persisting-taps'
 import { useKeyboardOcclusion } from '../../../../platform/keyboard/keyboard-occlusion'
 import { useMobileTranslation } from '../../../../i18n/use-mobile-translation'
-import { colors, radii, spacing, typography } from '../../../../theme/mobile-theme'
-import { themedStyleSheet } from '../../../../theme/themed-styles'
-import { useMobileColorScheme } from '../../../../theme/use-mobile-color-scheme'
+import { radii, spacing, typography } from '../../../../theme/mobile-theme'
+import { themedStyleSheet, useThemedStyles } from '../../../../theme/themed-styles'
+import { useMobileColors } from '../../../../theme/use-mobile-color-scheme'
 import type { MobileHostHandle } from '../../../../platform/host-handle'
 
 const RING_SIZE = 16
@@ -78,7 +78,9 @@ const MobileNativeChatContextUsageRing = memo(function MobileNativeChatContextUs
   composerHeight: number
   obscured: boolean
 }): React.JSX.Element {
-  useMobileColorScheme()
+  const inputStyles = useThemedStyles(composerInputStylesSheet)
+  const colors = useMobileColors()
+  const styles = useThemedStyles(stylesSheet)
   const t = useMobileTranslation()
   const keyboard = useKeyboardOcclusion()
   const measure = useCallback<DetailCardMeasure>(
@@ -189,7 +191,9 @@ const MobileNativeChatContextUsageRing = memo(function MobileNativeChatContextUs
           <View style={[styles.fill, critical && styles.fillCritical, { width: `${filled}%` }]} />
         </View>
         {counted.length > 0 ? (
-          <View style={styles.rows}>{counted.map(renderContextUsageRow)}</View>
+          <View style={styles.rows}>
+            {counted.map((entry) => renderContextUsageRow(entry, styles))}
+          </View>
         ) : null}
         {deferred.length > 0 ? (
           <View style={[styles.rows, styles.deferred]}>
@@ -199,7 +203,7 @@ const MobileNativeChatContextUsageRing = memo(function MobileNativeChatContextUs
                 'Loaded on demand. Not counted in the used total.'
               )}
             </Text>
-            {deferred.map(renderContextUsageRow)}
+            {deferred.map((entry) => renderContextUsageRow(entry, styles))}
           </View>
         ) : null}
         {usage.estimated ? (
@@ -213,10 +217,10 @@ const MobileNativeChatContextUsageRing = memo(function MobileNativeChatContextUs
 })
 
 /** Deferred rows sit outside the window, so they show tokens rather than a share of it. */
-function renderContextUsageRow({
-  key,
-  row
-}: ReturnType<typeof keyContextUsageRows>[number]): React.JSX.Element {
+function renderContextUsageRow(
+  { key, row }: ReturnType<typeof keyContextUsageRows>[number],
+  styles: ReturnType<typeof stylesSheet.resolve>
+): React.JSX.Element {
   return (
     <View key={key} style={styles.row}>
       <Text style={styles.rowName} numberOfLines={1}>
@@ -233,7 +237,7 @@ const ringStyles = StyleSheet.create({
   ring: { transform: [{ rotate: '-90deg' }] }
 })
 
-const styles = themedStyleSheet(() => ({
+const stylesSheet = themedStyleSheet((colors) => ({
   track: {
     height: 6,
     marginTop: spacing.sm,

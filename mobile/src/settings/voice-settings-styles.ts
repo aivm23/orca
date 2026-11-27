@@ -1,7 +1,7 @@
-import { colors, spacing, typography } from '../theme/mobile-theme'
+import { spacing, typography } from '../theme/mobile-theme'
 import { themedStyleSheet } from '../theme/themed-styles'
 
-export const voiceSettingsStyles = themedStyleSheet(() => ({
+export const voiceSettingsStylesSheet = themedStyleSheet((colors) => ({
   drawerTitle: {
     fontSize: typography.bodySize,
     fontWeight: '700',

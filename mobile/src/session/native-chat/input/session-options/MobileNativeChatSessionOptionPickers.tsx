@@ -4,8 +4,7 @@ import { Clock, LockKeyhole } from 'lucide-react-native'
 import { BottomDrawer } from '../../../../components/bottom-drawer/BottomDrawer'
 import { ListGroup, LIST_LEADING_INSET, SectionHeader } from '../../../../components/list/ListGroup'
 import { SheetHeader } from '../../../../components/nav-bar/SheetHeader'
-import { colors } from '../../../../theme/mobile-theme'
-import { useMobileColorScheme } from '../../../../theme/use-mobile-color-scheme'
+import { useMobileColors } from '../../../../theme/use-mobile-color-scheme'
 import { translate } from '../../../../i18n/mobile-i18n'
 import { useMobileTranslation } from '../../../../i18n/use-mobile-translation'
 import { useMoreModelsShown } from './use-more-models-shown'
@@ -21,7 +20,7 @@ import {
   nativeChatSessionOptionDisabledReason,
   nativeChatSessionOptionLabel
 } from '../../../../../../src/shared/native-chat/input/session-options/native-chat-session-option-labels'
-import { sayMobileNativeChatSessionOption as say } from './native-chat-session-option-copy'
+import { mobileNativeChatSessionOptionSay } from './native-chat-session-option-copy'
 import {
   mobileDeferredPermissionSummary,
   mobileSessionOptionSummaryValue
@@ -45,7 +44,8 @@ import {
   permissionModeIcon
 } from './mobile-native-chat-permission-mode-icons'
 import type { MobileNativeChatSessionOptionsController } from './use-mobile-native-chat-session-options'
-import { sessionOptionPickerStyles as styles } from './mobile-native-chat-session-option-picker-styles'
+import { sessionOptionPickerStylesSheet } from './mobile-native-chat-session-option-picker-styles'
+import { useThemedStyles } from '../../../../theme/themed-styles'
 
 export type MobileNativeChatPickerPresentation = { page: string | null; refocus: boolean }
 
@@ -79,8 +79,10 @@ export function MobileNativeChatSessionOptionPickers({
   onDrawerOpen,
   onDrawerAfterClose
 }: MobileNativeChatSessionOptionPickersProps & PresentationProps): React.JSX.Element | null {
-  useMobileColorScheme()
+  const styles = useThemedStyles(sessionOptionPickerStylesSheet)
+  const colors = useMobileColors()
   const t = useMobileTranslation()
+  const say = mobileNativeChatSessionOptionSay(t)
   const open = presentation?.page != null
   const wasOpen = useRef(false)
   useEffect(() => {
@@ -139,15 +141,17 @@ export function MobileNativeChatSessionOptionPickers({
     busy || (isWorking && descriptor.transport !== 'agent-session' && descriptor !== permission)
   const reason = nativeChatSessionOptionDisabledReason(activeDescriptor?.disabledReason, say)
   const permissionChoice = selectedChoice(permission)
-  const permissionColor = permissionChoiceColor(permissionChoice?.value)
+  const permissionColor = permissionChoiceColor(colors, permissionChoice?.value)
   const permissionIcon =
     !model && permissionChoice ? permissionModeIcon(permissionChoice.value) : undefined
   const segmentOptions = options.filter(showsSessionOptionAsSegments)
   const rowOptions = options.filter((descriptor) => !segmentOptions.includes(descriptor))
   const primary = model
     ? nativeChatModelPillLabel(model, say)
-    : mobileSessionOptionSummaryValue(home)
-  const permissionDeferred = permission ? mobileDeferredPermissionSummary(permission)?.full : null
+    : mobileSessionOptionSummaryValue(home, t)
+  const permissionDeferred = permission
+    ? mobileDeferredPermissionSummary(permission, t)?.full
+    : null
   const secondary = (model && nativeChatOptionValuesLabel(options, say)) || null
   // The model pill shows permission only as a warning tint, so its name carries a deferred pick.
   const modelValue = [primary, secondary, model && permissionDeferred].filter(Boolean).join(' ')
@@ -274,7 +278,9 @@ export function MobileNativeChatSessionOptionPickers({
                   onSetOption: (value) => applyOption(activeDescriptor, value),
                   onInvokeAction: () => invokeAction(activeDescriptor),
                   moreChoices: moreModels,
-                  ...(permissionView ? { choiceLeading: permissionChoiceLeading } : {})
+                  ...(permissionView
+                    ? { choiceLeading: (value: string) => permissionChoiceLeading(colors, value) }
+                    : {})
                 },
                 t
               )}
@@ -334,6 +340,7 @@ function OptionRows({
   onSetOption: (descriptor: SessionOptionDescriptor, value: SessionOptionValue) => void
 }): React.JSX.Element | null {
   const t = useMobileTranslation()
+  const say = mobileNativeChatSessionOptionSay(t)
   if (descriptors.length === 0) {
     return null
   }
@@ -343,7 +350,7 @@ function OptionRows({
       <ListGroup>
         {descriptors.flatMap((descriptor) => {
           const isPermission = descriptor === permission
-          const deferred = isPermission ? mobileDeferredPermissionSummary(descriptor) : null
+          const deferred = isPermission ? mobileDeferredPermissionSummary(descriptor, t) : null
           const disabled = locked(descriptor) || !descriptor.settable
           if (showsSessionOptionAsSwitch(descriptor)) {
             return descriptorRowElements(
@@ -364,7 +371,7 @@ function OptionRows({
                   ? t('chat.sessionOptionPickers.permissions', 'Permissions')
                   : nativeChatSessionOptionLabel(descriptor, say)
               }
-              value={deferred?.saved ?? mobileSessionOptionSummaryValue(descriptor)}
+              value={deferred?.saved ?? mobileSessionOptionSummaryValue(descriptor, t)}
               subtitle={deferred?.timing}
               accessibleValue={deferred?.full}
               valueColor={isPermission ? permissionColor : undefined}

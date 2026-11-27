@@ -1,12 +1,11 @@
 import type { ConnectionPresentationModel } from '../screen-state/use-mobile-tasks-connection-presentation'
-import { translate } from '../../i18n/mobile-i18n'
 import { BottomDrawer } from '../../components/bottom-drawer/BottomDrawer'
 import { View, Text } from 'react-native'
 import { ListGroup, ListRow } from '../../components/list/ListGroup'
-import { styles } from '../mobile-tasks-legacy-styles'
-import { LINEAR_DISPLAY_OPTIONS } from './mobile-tasks-options'
+import { linearDisplayOptions } from './mobile-tasks-options'
 
 export function renderMobileTasksLinearDisplayPicker(model: ConnectionPresentationModel) {
+  const { styles, t } = model
   const {
     effectiveLinearDisplayProperties,
     setLinearDisplayProperties,
@@ -22,11 +21,11 @@ export function renderMobileTasksLinearDisplayPicker(model: ConnectionPresentati
     >
       <View style={styles.sheetHeader}>
         <Text style={styles.sheetTitle}>
-          {translate('tasks.listDisplayPickers.displayPropertiesTitle', 'Display Properties')}
+          {t('tasks.listDisplayPickers.displayPropertiesTitle', 'Display Properties')}
         </Text>
       </View>
       <ListGroup>
-        {LINEAR_DISPLAY_OPTIONS.map((property) => (
+        {linearDisplayOptions(t).map((property) => (
           <ListRow
             key={property.value}
             title={property.label}

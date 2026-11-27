@@ -2,7 +2,6 @@ import { useState } from 'react'
 import { Pressable, Text, View } from 'react-native'
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
 import { spacing } from '../../theme/mobile-theme'
-import { useMobileColorScheme } from '../../theme/use-mobile-color-scheme'
 import { FieldTextInput } from '../../components/composer-input/FieldTextInput'
 import { BROWSER_SITE_PERMISSION_LOCAL_FILES_ORIGIN } from '../../../../src/shared/browser/site-settings/browser-site-permission'
 import type { MobileBrowserPagePromptState } from '../page-interaction/use-mobile-browser-page-prompts'
@@ -10,7 +9,8 @@ import {
   mobileBrowserPermissionLine,
   mobileBrowserSiteName
 } from './mobile-browser-page-prompt-copy'
-import { mobileBrowserPaneStyles as styles } from './mobile-browser-pane-styles'
+import { mobileBrowserPaneStylesSheet } from './mobile-browser-pane-styles'
+import { useThemedStyles } from '../../theme/themed-styles'
 
 type Translate = ReturnType<typeof useMobileTranslation>
 
@@ -25,9 +25,9 @@ function promptCopy(state: MobileBrowserPagePromptState, t: Translate) {
           origin === BROWSER_SITE_PERMISSION_LOCAL_FILES_ORIGIN
             ? t('browser.pagePrompt.fileTitle', 'This file wants to')
             : t('browser.pagePrompt.permissionTitle', '{{site}} wants to', {
-                site: mobileBrowserSiteName(origin)
+                site: mobileBrowserSiteName(origin, t)
               }),
-        lines: permissions.map(mobileBrowserPermissionLine),
+        lines: permissions.map((permission) => mobileBrowserPermissionLine(permission, t)),
         cancel: t('browser.pagePrompt.block', 'Block'),
         confirm: t('browser.pagePrompt.allow', 'Allow')
       }
@@ -95,8 +95,8 @@ export function MobileBrowserPagePrompt({
   keyboardLift: number
   answer: (value: unknown) => Promise<void>
 }) {
+  const styles = useThemedStyles(mobileBrowserPaneStylesSheet)
   const t = useMobileTranslation()
-  useMobileColorScheme()
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const copy = promptCopy(prompt, t)

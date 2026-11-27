@@ -2,11 +2,11 @@ import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-nati
 import { MessageSquare } from 'lucide-react-native'
 import { useMobileTranslation } from '../i18n/use-mobile-translation'
 import type { MobileOnboardingStep } from './mobile-onboarding-plan'
-import { mobileOnboardingStyles as styles } from './mobile-onboarding-styles'
+import { mobileOnboardingStylesSheet } from './mobile-onboarding-styles'
 import { NotificationOnboardingPreview } from './NotificationOnboardingPreview'
 import type { MobileSessionView } from '../storage/session-view-preferences'
-import { colors } from '../theme/mobile-theme'
-import { useMobileColorScheme } from '../theme/use-mobile-color-scheme'
+import { useMobileColors } from '../theme/use-mobile-color-scheme'
+import { useThemedStyles } from '../theme/themed-styles'
 
 export type NotificationOnboardingChoice = 'enable' | 'skip'
 export type MobileOnboardingBusyChoice = MobileSessionView | NotificationOnboardingChoice | null
@@ -30,8 +30,9 @@ export function MobileOnboardingPage({
   onSessionChoice,
   onNotificationChoice
 }: Props) {
+  const styles = useThemedStyles(mobileOnboardingStylesSheet)
   const t = useMobileTranslation()
-  useMobileColorScheme()
+  const colors = useMobileColors()
   const busy = busyChoice !== null
   const isSessionView = step === 'session-view'
 
@@ -186,7 +187,8 @@ function ChoiceButton({
   disabled: boolean
   onPress: () => void
 }) {
-  useMobileColorScheme()
+  const styles = useThemedStyles(mobileOnboardingStylesSheet)
+  const colors = useMobileColors()
   return (
     <Pressable
       accessibilityRole="button"
